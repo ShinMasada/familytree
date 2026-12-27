@@ -11,7 +11,7 @@ export type Person = {
 };
 
 export type Branch = { id: string; label: string; root: string };
-export type Union = { id: string; people: [string, string]; status?: 'divorced' | 'remarried' };
+export type Union = { id: string; people: [string] | [string, string]; status?: 'divorced' | 'remarried' };
 export type Family = {
   root: string;
   people: Record<string, Person>;
@@ -22,7 +22,7 @@ export type Family = {
 
 export type Lineage = {
   personId: string;
-  households: { union: Union; partnerId: string; children: Lineage[] }[];
+  households: { union: Union; children: Lineage[] }[];
 };
 
 export type ChartFocus = { branchId?: string; personId?: string; relationship?: RelationshipPath };
@@ -77,7 +77,6 @@ export function getLineage(family: Family, personId: string): Lineage {
     personId,
     households: family.unions.filter((union) => union.people[0] === personId).map((union) => ({
       union,
-      partnerId: union.people[1],
       children: (family.childrenByUnion[union.id] ?? []).map((id) => getLineage(family, id)),
     })),
   };
@@ -90,7 +89,7 @@ export function indexFamily(family: Family) {
   const branchByRoot = new Map(family.branches.map((branch) => [branch.root, branch]));
   function index(lineage: Lineage, depth: number, branch?: Branch) {
     const currentBranch = branchByRoot.get(lineage.personId) ?? branch;
-    const members = [lineage.personId, ...lineage.households.map(({ partnerId }) => partnerId)];
+    const members = [lineage.personId, ...lineage.households.flatMap(({ union }) => union.people.slice(1))];
     for (const id of members) {
       generations.set(id, depth);
       if (currentBranch) branchByPerson.set(id, currentBranch);

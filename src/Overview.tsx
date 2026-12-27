@@ -43,18 +43,20 @@ function Household({ data }: NodeProps<HouseholdNode>) {
     <div className={childrenControl?.open ? 'chart-household children-open' : 'chart-household'}>
       <Handle type="target" position={Position.Left} isConnectable={false} />
       {lineage.households.length === 0 && nameButton(lineage.personId)}
-      {lineage.households.map(({ union, partnerId, children }, index) => (
-        <div className="chart-couple couple" key={union.id}
-          data-route-partnership={highlight?.unions.has(union.id) || undefined}>
-          {nameButton(lineage.personId)}
-          <Partnership status={union.status} />
-          {nameButton(partnerId)}
-          {children.length > 0 && (
-            <Handle id={union.id} type="source" position={Position.Right}
-              style={{ top: 28 + index * 52 }} isConnectable={false} />
-          )}
-        </div>
-      ))}
+      {lineage.households.map(({ union, children }, index) => {
+        const partnerId = union.people[1];
+        return (
+          <div className={partnerId ? 'chart-couple couple' : undefined} key={union.id}
+            data-route-partnership={highlight?.unions.has(union.id) || undefined}>
+            {nameButton(lineage.personId)}
+            {partnerId && <><Partnership status={union.status} />{nameButton(partnerId)}</>}
+            {children.length > 0 && (
+              <Handle id={union.id} type="source" position={Position.Right}
+                style={{ top: 28 + index * 52 }} isConnectable={false} />
+            )}
+          </div>
+        );
+      })}
       {childrenControl && (
         <button className="chart-branch-button nodrag nopan" type="button"
           aria-expanded={childrenControl.open} onClick={childrenControl.toggle}>
@@ -79,8 +81,9 @@ function indexHouseholds(root: Lineage) {
   function visit(unit: Lineage, ancestors: string[]) {
     ancestorsByPerson.set(unit.personId, ancestors);
     const next = [...ancestors, unit.personId];
-    for (const { partnerId, children } of unit.households) {
-      ancestorsByPerson.set(partnerId, ancestors);
+    for (const { union, children } of unit.households) {
+      const partnerId = union.people[1];
+      if (partnerId) ancestorsByPerson.set(partnerId, ancestors);
       if (children.length) expandable.add(unit.personId);
       children.forEach((child) => visit(child, next));
     }
@@ -141,7 +144,10 @@ function buildDiagram(family: Family, root: Lineage, expanded: Set<string>, togg
       branchNodes.set(branchId, members);
     }
     personNodes.set(unit.personId, id);
-    unit.households.forEach(({ partnerId }) => personNodes.set(partnerId, id));
+    for (const { union } of unit.households) {
+      const partnerId = union.people[1];
+      if (partnerId) personNodes.set(partnerId, id);
+    }
 
     let childY = y;
     for (const { union, child, size: childSize } of size.children) {

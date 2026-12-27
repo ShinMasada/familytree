@@ -491,17 +491,16 @@
         1958
       ]
     },
-    "osugi-partner": {
-      "surname": null,
-      "givenName": null,
-      "surnameReading": null,
-      "givenReading": null
-    },
     "takuya": {
       "surname": "大杉",
       "givenName": "拓也",
       "surnameReading": "おおすぎ",
-      "givenReading": "たくや"
+      "givenReading": "たくや",
+      "birthday": [
+        3,
+        30,
+        1985
+      ]
     },
     "yuka": {
       "surname": "杉野",
@@ -510,7 +509,8 @@
       "givenReading": "ゆか",
       "birthday": [
         9,
-        26
+        26,
+        1987
       ]
     },
     "takeshi": {
@@ -520,7 +520,8 @@
       "givenReading": "たけし",
       "birthday": [
         6,
-        24
+        24,
+        1987
       ]
     },
     "kaho": {
@@ -530,7 +531,8 @@
       "givenReading": "かほ",
       "birthday": [
         11,
-        21
+        21,
+        2015
       ]
     },
     "kippei": {
@@ -540,7 +542,8 @@
       "givenReading": "きっぺい",
       "birthday": [
         1,
-        7
+        7,
+        2019
       ]
     },
     "shoko": {
@@ -550,14 +553,9 @@
       "givenReading": "しょうこ",
       "birthday": [
         8,
-        26
+        26,
+        1990
       ]
-    },
-    "miyano-partner": {
-      "surname": "宮野",
-      "givenName": null,
-      "surnameReading": "みやの",
-      "givenReading": null
     },
     "taishi": {
       "surname": "宮野",
@@ -566,7 +564,8 @@
       "givenReading": "たいし",
       "birthday": [
         10,
-        16
+        16,
+        2013
       ]
     },
     "kanta": {
@@ -576,7 +575,8 @@
       "givenReading": "かんた",
       "birthday": [
         4,
-        5
+        5,
+        2017
       ]
     },
     "kazuko": {
@@ -790,10 +790,9 @@
       ]
     },
     {
-      "id": "ikuko-partner",
+      "id": "ikuko-children",
       "people": [
-        "ikuko",
-        "osugi-partner"
+        "ikuko"
       ]
     },
     {
@@ -804,12 +803,10 @@
       ]
     },
     {
-      "id": "shoko-partner",
+      "id": "shoko-children",
       "people": [
-        "shoko",
-        "miyano-partner"
-      ],
-      "status": "divorced"
+        "shoko"
+      ]
     },
     {
       "id": "sumiko-osamu",
@@ -884,7 +881,7 @@
       "haru",
       "kairi"
     ],
-    "ikuko-partner": [
+    "ikuko-children": [
       "takuya",
       "yuka",
       "shoko"
@@ -893,7 +890,7 @@
       "kaho",
       "kippei"
     ],
-    "shoko-partner": [
+    "shoko-children": [
       "taishi",
       "kanta"
     ],

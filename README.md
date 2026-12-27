@@ -53,8 +53,8 @@ Edit `data/family.json` to update the roster for GitHub Pages and the default No
 - `people` contains names, readings, and optional birthdays in month, day, year order. Leave a missing name part as `null`. Profiles show the year when it is recorded.
 - `root` is the person the full tree starts with.
 - `branches` lists the names and starting people for the seven second-generation branches.
-- `unions` records the two people in a partnership. Put the person connected to an earlier generation first. Set `status` to `divorced` or `remarried` when applicable.
-- `childrenByUnion` maps a partnership's ID to its children's person IDs. Reuse an existing ID when completing a person's details.
+- `unions` records the people in each household. Put the person connected to an earlier generation first. List one parent when the tree shows only that parent. Set `status` to `divorced` or `remarried` when applicable.
+- `childrenByUnion` maps a household's ID to its children's person IDs. Reuse an existing ID when completing a person's details.
 - Corrections are written to `data/corrections.private.jsonl` for the maintainer to review. Set `FAMILY_CORRECTIONS_FILE` to store them elsewhere. Restart the server after editing the roster.
 
 ## Share privately with relatives

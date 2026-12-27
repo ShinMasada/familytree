@@ -50,7 +50,7 @@ function pathLabel(steps: RelationshipStep[], links: Map<string, RelationshipSte
     const firstParents = parents(steps[0].from);
     const secondParents = parents(steps[1].to);
     const shared = firstParents.filter((id) => secondParents.includes(id));
-    return shared.length === 1 ? '片親が同じきょうだい' : 'きょうだい';
+    return firstParents.length > 1 && secondParents.length > 1 && shared.length === 1 ? '片親が同じきょうだい' : 'きょうだい';
   }
 
   return kinshipLabels[`${parentCount},${childCount}`] ?? '家系図上のつながり';
@@ -75,6 +75,7 @@ export function findRelationship(family: Family, from: string, to: string): Rela
     }
   }
   for (const { id, people: [left, right], status } of family.unions) {
+    if (!right) continue;
     add({ from: left, to: right, kind: 'partner', unionId: id, status });
     add({ from: right, to: left, kind: 'partner', unionId: id, status });
   }

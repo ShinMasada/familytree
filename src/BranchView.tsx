@@ -16,15 +16,16 @@ export function Partnership({ status }: { status?: 'divorced' | 'remarried' }) {
 export function Ancestors({ family, onSelect }: TreeProps) {
   const root = getLineage(family, family.root);
   const household = root.households[0];
+  const partnerId = household?.union.people[1];
   return (
     <section className="ancestor-line" aria-label="第1世代">
       <h2>第1世代</h2>
-      <div className="couple">
+      <div className={partnerId ? 'couple' : undefined}>
         <PersonButton person={family.people[root.personId]} onClick={() => onSelect(root.personId)} />
-        {household && (
+        {partnerId && (
           <>
             <Partnership status={household.union.status} />
-            <PersonButton person={family.people[household.partnerId]} onClick={() => onSelect(household.partnerId)} />
+            <PersonButton person={family.people[partnerId]} onClick={() => onSelect(partnerId)} />
           </>
         )}
       </div>
@@ -41,27 +42,34 @@ function BranchLineage({ family, lineage, generation, onSelect }: TreeProps & { 
   return (
     <div className="lineage">
       <div className="household-list">
-        {lineage.households.map(({ union, partnerId, children }) => (
-          <div className="household" key={union.id}>
-            <div className="couple">
-              <PersonButton person={person} onClick={() => onSelect(lineage.personId)} />
-              <Partnership status={union.status} />
-              <PersonButton person={family.people[partnerId]} onClick={() => onSelect(partnerId)} />
-            </div>
-            {children.length > 0 && (
-              <div className="descendants">
-                <h3>第{generation + 1}世代 <span>子ども</span></h3>
-                <ul className="child-list">
-                  {children.map((child) => (
-                    <li key={child.personId}>
-                      <BranchLineage family={family} lineage={child} generation={generation + 1} onSelect={onSelect} />
-                    </li>
-                  ))}
-                </ul>
+        {lineage.households.map(({ union, children }) => {
+          const partnerId = union.people[1];
+          return (
+            <div className="household" key={union.id}>
+              <div className={partnerId ? 'couple' : undefined}>
+                <PersonButton person={person} onClick={() => onSelect(lineage.personId)} />
+                {partnerId && (
+                  <>
+                    <Partnership status={union.status} />
+                    <PersonButton person={family.people[partnerId]} onClick={() => onSelect(partnerId)} />
+                  </>
+                )}
               </div>
-            )}
-          </div>
-        ))}
+              {children.length > 0 && (
+                <div className="descendants">
+                  <h3>第{generation + 1}世代 <span>子ども</span></h3>
+                  <ul className="child-list">
+                    {children.map((child) => (
+                      <li key={child.personId}>
+                        <BranchLineage family={family} lineage={child} generation={generation + 1} onSelect={onSelect} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

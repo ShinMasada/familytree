@@ -13,7 +13,7 @@ export function PersonButton({ person, onClick, highlight }: {
   highlight?: 'path' | 'endpoint';
 }) {
   return (
-    <button className="person-button nodrag nopan" type="button" data-highlight={highlight} onClick={onClick}>
+    <button className="person-button nodrag" type="button" data-highlight={highlight} onClick={onClick}>
       <span className="person-label">
         <span className="person-name">{personName(person)}</span>
         {personReading(person) && <span className="person-reading">{personReading(person)}{person.uncertainReading && '？'}</span>}
@@ -95,10 +95,15 @@ export function Profile({ family, personId, generation, onSelect, onLocate, onRe
       {parents.length > 0 && <section className="profile-relatives"><h3>親</h3>{parents.map(relative)}</section>}
       {unions.map((union) => {
         const children = family.childrenByUnion[union.id] ?? [];
+        const partnerId = union.people.find((id) => id !== personId);
         return (
           <section className="profile-relatives" key={union.id}>
-            <h3>{union.status === 'divorced' ? '元配偶者' : union.status === 'remarried' ? '配偶者（再婚）' : '配偶者'}</h3>
-            {union.people.filter((id) => id !== personId).map(relative)}
+            {partnerId && (
+              <>
+                <h3>{union.status === 'divorced' ? '元配偶者' : union.status === 'remarried' ? '配偶者（再婚）' : '配偶者'}</h3>
+                {relative(partnerId)}
+              </>
+            )}
             {children.length > 0 && <><h3>子ども</h3>{children.map(relative)}</>}
           </section>
         );
