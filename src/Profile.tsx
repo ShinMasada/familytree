@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowUpRight, CalendarDays, Check, ChevronRight, PencilLine, UserRound, X } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Check, ChevronRight, GitBranch, PencilLine, UserRound, X } from 'lucide-react';
 import { personName, personReading, type Family, type Person } from './family';
 
 export function PersonMark({ person }: { person: Person }) {
@@ -7,9 +7,13 @@ export function PersonMark({ person }: { person: Person }) {
   return <span className="person-mark" aria-hidden="true">{initial ?? <UserRound size={15} />}</span>;
 }
 
-export function PersonButton({ person, onClick }: { person: Person; onClick: () => void }) {
+export function PersonButton({ person, onClick, highlight }: {
+  person: Person;
+  onClick: () => void;
+  highlight?: 'path' | 'endpoint';
+}) {
   return (
-    <button className="person-button nodrag nopan" type="button" onClick={onClick}>
+    <button className="person-button nodrag nopan" type="button" data-highlight={highlight} onClick={onClick}>
       <span className="person-label">
         <span className="person-name">{personName(person)}</span>
         {personReading(person) && <span className="person-reading">{personReading(person)}{person.uncertainReading && '？'}</span>}
@@ -42,12 +46,13 @@ export function Dialog({ titleId, onClose, children }: {
   );
 }
 
-export function Profile({ family, personId, generation, onSelect, onLocate, onCorrect }: {
+export function Profile({ family, personId, generation, onSelect, onLocate, onRelate, onCorrect }: {
   family: Family;
   personId: string;
   generation?: number;
   onSelect: (id: string) => void;
   onLocate: () => void;
+  onRelate: () => void;
   onCorrect: () => void;
 }) {
   const person = family.people[personId];
@@ -99,6 +104,7 @@ export function Profile({ family, personId, generation, onSelect, onLocate, onCo
       })}
       <div className="profile-actions">
         <button type="button" className="button button-primary" onClick={onLocate}>全体図で見る <ArrowUpRight size={17} /></button>
+        <button type="button" className="button button-outline" onClick={onRelate}><GitBranch size={16} /> 続柄を調べる</button>
         <button type="button" className="button button-outline" onClick={onCorrect}><PencilLine size={16} /> 修正を送る</button>
       </div>
     </>

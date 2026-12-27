@@ -1,3 +1,6 @@
+import { toHiragana, toRomaji } from 'wanakana';
+import type { RelationshipPath } from './relationships';
+
 export type Person = {
   surname: string | null;
   givenName: string | null;
@@ -22,7 +25,7 @@ export type Lineage = {
   households: { union: Union; partnerId: string; children: Lineage[] }[];
 };
 
-export type ChartFocus = { branchId?: string; personId?: string };
+export type ChartFocus = { branchId?: string; personId?: string; relationship?: RelationshipPath };
 
 export function personName(person: Person) {
   const parts = [person.surname ?? person.surnameReading, person.givenName ?? person.givenReading];
@@ -44,12 +47,28 @@ function searchKey(text: string) {
     .replace(/[ァ-ヶ]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60));
 }
 
-export function searchPeople(people: Family['people'], query: string) {
+function romajiSearchKey(text: string) {
+  return text.toLowerCase().replace(/[^a-z]/g, '')
+    .replace(/dzu|du/g, 'zu').replace(/dji|di/g, 'ji')
+    .replace(/ou|([aeiou])\1/g, (_, vowel: string | undefined) => vowel ?? 'o');
+}
+
+export function searchPeople(people: Family['people'], query: string, { romaji = false } = {}) {
   const key = searchKey(query);
   if (!key) return [];
+  const latin = query.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '');
+  const isRomaji = romaji && /^[a-z]+$/.test(latin.replace(/[\s\p{P}]/gu, ''));
+  const romanKeys = isRomaji ? [romajiSearchKey(latin), romajiSearchKey(toRomaji(toHiragana(latin)))] : [];
+
   return Object.entries(people).filter(([, person]) => {
     const kanji = [person.surname, person.givenName].filter(Boolean).join('');
-    return [personName(person), personReading(person), kanji].some((value) => searchKey(value).includes(key));
+    if ([personName(person), personReading(person), kanji].some((value) => searchKey(value).includes(key))) return true;
+    if (!romanKeys.length) return false;
+
+    const surname = toRomaji(person.surnameReading ?? '');
+    const givenName = toRomaji(person.givenReading ?? '');
+    return [surname + givenName, givenName + surname]
+      .some((name) => romanKeys.some((romanKey) => romajiSearchKey(name).includes(romanKey)));
   });
 }
 

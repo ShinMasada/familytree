@@ -3,51 +3,63 @@ import {
   getNodesBounds, getViewportForBounds, Handle, Position, ReactFlow, ReactFlowProvider, useReactFlow,
   type Edge, type Node, type NodeProps,
 } from '@xyflow/react';
-import { ChevronDown, ChevronRight, Maximize, Minus, Plus, RotateCcw, ScanLine } from 'lucide-react';
+import { ChevronDown, ChevronRight, Maximize, Minus, Plus, RotateCcw, ScanLine, X } from 'lucide-react';
 import { Partnership } from './BranchView';
-import { getLineage, type ChartFocus, type Family, type Lineage } from './family';
+import { getLineage, personName, type ChartFocus, type Family, type Lineage, type Union } from './family';
 import { PersonButton } from './Profile';
+import type { RelationshipPath } from './relationships';
 import '@xyflow/react/dist/style.css';
 
 const nodeWidth = 263;
 const columnStep = 340;
 const rowGap = 16;
 
+type Highlight = {
+  people: Set<string>;
+  endpoints: Set<string>;
+  unions: Set<string>;
+  edges: Set<string>;
+};
+
 type HouseholdNode = Node<{
   lineage: Lineage;
   family: Family;
   onSelect: (id: string) => void;
-  branch?: { collapsed: boolean; toggle: () => void };
+  childrenControl?: { open: boolean; toggle: () => void };
+  highlight?: Highlight;
 }, 'household'>;
 type GenerationNode = Node<{ generation: number }, 'generation'>;
 type ChartNode = HouseholdNode | GenerationNode;
 
 function Household({ data }: NodeProps<HouseholdNode>) {
-  const { lineage, family, onSelect, branch } = data;
-  const person = family.people[lineage.personId];
+  const { lineage, family, onSelect, childrenControl, highlight } = data;
+
+  function nameButton(id: string) {
+    const emphasis = highlight?.endpoints.has(id) ? 'endpoint' : highlight?.people.has(id) ? 'path' : undefined;
+    return <PersonButton person={family.people[id]} onClick={() => onSelect(id)} highlight={emphasis} />;
+  }
 
   return (
-    <div className="chart-household">
+    <div className={childrenControl?.open ? 'chart-household children-open' : 'chart-household'}>
       <Handle type="target" position={Position.Left} isConnectable={false} />
-      {lineage.households.length === 0 && (
-        <PersonButton person={person} onClick={() => onSelect(lineage.personId)} />
-      )}
+      {lineage.households.length === 0 && nameButton(lineage.personId)}
       {lineage.households.map(({ union, partnerId, children }, index) => (
-        <div className="chart-couple couple" key={union.id}>
-          <PersonButton person={person} onClick={() => onSelect(lineage.personId)} />
+        <div className="chart-couple couple" key={union.id}
+          data-route-partnership={highlight?.unions.has(union.id) || undefined}>
+          {nameButton(lineage.personId)}
           <Partnership status={union.status} />
-          <PersonButton person={family.people[partnerId]} onClick={() => onSelect(partnerId)} />
+          {nameButton(partnerId)}
           {children.length > 0 && (
             <Handle id={union.id} type="source" position={Position.Right}
               style={{ top: 28 + index * 52 }} isConnectable={false} />
           )}
         </div>
       ))}
-      {branch && (
+      {childrenControl && (
         <button className="chart-branch-button nodrag nopan" type="button"
-          aria-expanded={!branch.collapsed} onClick={branch.toggle}>
-          {branch.collapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
-          {branch.collapsed ? '子孫を表示' : '子孫をたたむ'}
+          aria-expanded={childrenControl.open} onClick={childrenControl.toggle}>
+          {childrenControl.open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+          {childrenControl.open ? '子どもをたたむ' : '子どもを表示'}
         </button>
       )}
     </div>
@@ -60,43 +72,68 @@ function Generation({ data }: NodeProps<GenerationNode>) {
 
 const nodeTypes = { household: Household, generation: Generation };
 
-function buildDiagram(family: Family, collapsed: Set<string>, toggle: (id: string) => void, onSelect: (id: string) => void) {
+function indexHouseholds(root: Lineage) {
+  const ancestorsByPerson = new Map<string, string[]>();
+  const expandable = new Set<string>();
+
+  function visit(unit: Lineage, ancestors: string[]) {
+    ancestorsByPerson.set(unit.personId, ancestors);
+    const next = [...ancestors, unit.personId];
+    for (const { partnerId, children } of unit.households) {
+      ancestorsByPerson.set(partnerId, ancestors);
+      if (children.length) expandable.add(unit.personId);
+      children.forEach((child) => visit(child, next));
+    }
+  }
+
+  visit(root, []);
+  return { ancestorsByPerson, expandable };
+}
+
+function routeHighlight(path: RelationshipPath): Highlight {
+  const unions = new Set<string>();
+  const edges = new Set<string>();
+  for (const step of path.steps) {
+    if (step.kind === 'partner') unions.add(step.unionId);
+    else edges.add(`${step.unionId}-${step.kind === 'parent' ? step.from : step.to}`);
+  }
+  return { people: new Set(path.people), endpoints: new Set([path.people[0], path.people.at(-1)!]), unions, edges };
+}
+
+type Size = {
+  height: number;
+  total: number;
+  children: { union: Union; child: Lineage; size: Size }[];
+};
+
+function buildDiagram(family: Family, root: Lineage, expanded: Set<string>, toggle: (id: string) => void,
+  onSelect: (id: string) => void, highlight?: Highlight) {
   const nodes: ChartNode[] = [];
   const edges: Edge[] = [];
   const branchNodes = new Map<string, string[]>();
   const personNodes = new Map<string, string>();
   const branchByRoot = new Map(family.branches.map((branch) => [branch.root, branch.id]));
-  const lineage = getLineage(family, family.root);
   let maxGeneration = 1;
 
   function measure(unit: Lineage): Size {
-    const branchId = branchByRoot.get(unit.personId);
-    const hasDescendants = unit.households.some(({ children }) => children.length > 0);
-    const isCollapsed = branchId !== undefined && collapsed.has(branchId);
-    const height = 4 + Math.max(1, unit.households.length) * 52 + (branchId && hasDescendants ? 34 : 0);
-    const children = isCollapsed ? [] : unit.households.flatMap(({ union, children: kids }) =>
-      kids.map((child) => ({ union, child, size: measure(child) })));
+    const canExpand = unit.households.some(({ children }) => children.length > 0);
+    const height = 4 + Math.max(1, unit.households.length) * 52 + (canExpand ? 34 : 0);
+    const children = expanded.has(unit.personId) ? unit.households.flatMap(({ union, children: kids }) =>
+      kids.map((child) => ({ union, child, size: measure(child) }))) : [];
     return { height, total: Math.max(height, children.reduce((sum, child) => sum + child.size.total + rowGap, -rowGap)), children };
   }
 
-  type Size = {
-    height: number;
-    total: number;
-    children: { union: Family['unions'][number]; child: Lineage; size: Size }[];
-  };
-
   function place(unit: Lineage, size: Size, y: number, depth: number, parentBranch?: string) {
     const id = `person-${unit.personId}`;
-    const ownBranch = branchByRoot.get(unit.personId);
-    const branchId = ownBranch ?? parentBranch;
-    const canCollapse = ownBranch !== undefined && unit.households.some(({ children }) => children.length > 0);
-    const branch = canCollapse ? { collapsed: collapsed.has(ownBranch), toggle: () => toggle(ownBranch) } : undefined;
+    const branchId = branchByRoot.get(unit.personId) ?? parentBranch;
+    const hasChildren = unit.households.some(({ children }) => children.length > 0);
+    const childrenControl = hasChildren ? { open: expanded.has(unit.personId), toggle: () => toggle(unit.personId) } : undefined;
 
     maxGeneration = Math.max(maxGeneration, depth);
     nodes.push({
       id, type: 'household', style: { width: nodeWidth }, initialWidth: nodeWidth, initialHeight: size.height,
       position: { x: (depth - 1) * columnStep, y: y + (size.total - size.height) / 2 },
-      data: { lineage: unit, family, onSelect, branch },
+      data: { lineage: unit, family, onSelect, childrenControl, highlight },
     });
     if (branchId) {
       const members = branchNodes.get(branchId) ?? [];
@@ -111,15 +148,19 @@ function buildDiagram(family: Family, collapsed: Set<string>, toggle: (id: strin
       place(child, childSize, childY, depth + 1, branchId);
       childY += childSize.total + rowGap;
       const former = union.status === 'divorced';
+      const edgeId = `${union.id}-${child.personId}`;
+      const onPath = highlight?.edges.has(edgeId);
       edges.push({
-        id: `${union.id}-${child.personId}`, source: id, sourceHandle: union.id, target: `person-${child.personId}`,
-        type: 'smoothstep', style: { stroke: former ? '#a44734' : '#998b69', strokeWidth: 1.5, strokeDasharray: former ? '5 4' : undefined },
+        id: edgeId, source: id, sourceHandle: union.id, target: `person-${child.personId}`,
+        type: 'smoothstep', zIndex: onPath ? 1 : 0, className: onPath ? 'relationship-path-edge' : undefined,
+        style: { stroke: onPath ? '#8f3223' : former ? '#a44734' : '#998b69', strokeWidth: onPath ? 3.5 : 1.5,
+          strokeDasharray: former ? '5 4' : undefined },
         focusable: false,
       });
     }
   }
 
-  place(lineage, measure(lineage), 0, 1);
+  place(root, measure(root), 0, 1);
   for (let generation = 1; generation <= maxGeneration; generation += 1) {
     nodes.push({
       id: `generation-${generation}`, type: 'generation', style: { width: nodeWidth }, initialWidth: nodeWidth, initialHeight: 37,
@@ -140,47 +181,58 @@ type OverviewProps = {
 
 function Diagram({ family, branchId, focus, onFocusChange, onSelect }: OverviewProps) {
   const canvas = useRef<HTMLDivElement>(null);
-  const [collapsed, setCollapsed] = useState(() => new Set(
-    family.branches.filter((branch) => branch.id !== focus.branchId).map((branch) => branch.id),
-  ));
+  const root = useMemo(() => getLineage(family, family.root), [family]);
+  const { ancestorsByPerson, expandable } = useMemo(() => indexHouseholds(root), [root]);
+  const required = useMemo(() => {
+    const reveal = new Set<string>();
+    const people = focus.relationship?.people ?? (focus.personId ? [focus.personId] : []);
+    for (const id of people) for (const ancestor of ancestorsByPerson.get(id) ?? []) reveal.add(ancestor);
+    if (people.length === 0 && focus.branchId) {
+      const branch = family.branches.find((item) => item.id === focus.branchId);
+      if (branch) {
+        for (const ancestor of ancestorsByPerson.get(branch.root) ?? []) reveal.add(ancestor);
+        if (expandable.has(branch.root)) reveal.add(branch.root);
+      }
+    }
+    return reveal;
+  }, [focus, family.branches, ancestorsByPerson, expandable]);
+
+  const [expanded, setExpanded] = useState(() => new Set([family.root, ...required]));
   const [previousLayout, setPreviousLayout] = useState<Set<string> | null>(null);
   const flow = useReactFlow<ChartNode, Edge>();
-  const ready = flow.viewportInitialized;
-  const graph = useMemo(() => buildDiagram(family, collapsed, (id) => setCollapsed((current) => {
-    const next = new Set(current);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    return next;
-  }), onSelect), [family, collapsed, onSelect]);
 
   useEffect(() => {
-    const id = focus.branchId;
-    if (!id) return;
-    setCollapsed((current) => {
-      if (!current.has(id)) return current;
-      const next = new Set(current);
-      next.delete(id);
-      return next;
+    setExpanded((current) => [...required].every((id) => current.has(id)) ? current : new Set([...current, ...required]));
+  }, [required]);
+
+  const toggle = useCallback((id: string) => {
+    if (expanded.has(id) && focus.relationship && required.has(id)) onFocusChange({});
+    setExpanded((current) => {
+      if (!current.has(id)) return new Set([...current, id]);
+      return new Set([...current].filter((open) => open !== id && !ancestorsByPerson.get(open)?.includes(id)));
     });
-  }, [focus]);
+  }, [ancestorsByPerson, expanded, focus.relationship, onFocusChange, required]);
 
-  const fitNodes = useCallback((ids: string[], maxZoom: number) => {
-    const area = canvas.current;
-    if (!area || ids.length === 0) return;
-    const selected = new Set(ids);
-    const bounds = getNodesBounds(graph.nodes.filter((node) => selected.has(node.id)));
-    const viewport = getViewportForBounds(bounds, area.clientWidth, area.clientHeight, 0.06, maxZoom, 0.12);
-    void flow.setViewport(viewport, { duration: 220 });
-  }, [flow, graph.nodes]);
+  const highlight = useMemo(() => focus.relationship ? routeHighlight(focus.relationship) : undefined, [focus.relationship]);
+  const graph = useMemo(() => buildDiagram(family, root, expanded, toggle, onSelect, highlight),
+    [family, root, expanded, toggle, onSelect, highlight]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!flow.viewportInitialized) return;
+    const routeIds = focus.relationship?.people.map((id) => graph.personNodes.get(id));
+    const route = routeIds?.every(Boolean) ? routeIds : undefined;
     const target = focus.personId ? graph.personNodes.get(focus.personId) : undefined;
     const branch = focus.branchId ? graph.branchNodes.get(focus.branchId) : undefined;
-    const ids = target ? [target] : branch ?? graph.nodes.map((node) => node.id);
-    const frame = requestAnimationFrame(() => fitNodes(ids, target ? 1.15 : 1));
+    const ids = new Set(route ?? (target ? [target] : branch ?? graph.nodes.map((node) => node.id)));
+    const frame = requestAnimationFrame(() => {
+      const area = canvas.current;
+      if (!area) return;
+      const bounds = getNodesBounds(graph.nodes.filter((node) => ids.has(node.id)));
+      const viewport = getViewportForBounds(bounds, area.clientWidth, area.clientHeight, 0.06, target ? 1.15 : 1, 0.12);
+      void flow.setViewport(viewport, { duration: 220 });
+    });
     return () => cancelAnimationFrame(frame);
-  }, [focus, ready, graph, fitNodes]);
+  }, [focus, graph, flow]);
 
   return (
     <div className="chart">
@@ -188,11 +240,11 @@ function Diagram({ family, branchId, focus, onFocusChange, onSelect }: OverviewP
         <div><h3>全体図</h3><p>左から世代順</p></div>
         <button type="button" className="button button-outline" onClick={() => {
           if (previousLayout) {
-            setCollapsed(previousLayout);
+            setExpanded(previousLayout);
             setPreviousLayout(null);
           } else {
-            setPreviousLayout(collapsed);
-            setCollapsed(new Set());
+            setPreviousLayout(expanded);
+            setExpanded(expandable);
           }
           onFocusChange({});
         }}>
@@ -201,6 +253,15 @@ function Diagram({ family, branchId, focus, onFocusChange, onSelect }: OverviewP
             : <><Maximize size={16} /> 全体を表示</>}
         </button>
       </div>
+      {focus.relationship && (
+        <div className="chart-route">
+          <div>
+            <strong>{focus.relationship.label}</strong>
+            <p>{personName(family.people[focus.relationship.people[0]])} → {personName(family.people[focus.relationship.people.at(-1)!])}</p>
+          </div>
+          <button type="button" className="icon-button" aria-label="続柄の強調表示を解除" onClick={() => onFocusChange({})}><X size={20} /></button>
+        </div>
+      )}
       <div className="chart-canvas" ref={canvas}>
         <ReactFlow<ChartNode, Edge> nodes={graph.nodes} edges={graph.edges} nodeTypes={nodeTypes}
           nodesDraggable={false} nodesConnectable={false} nodesFocusable={false} elementsSelectable={false}

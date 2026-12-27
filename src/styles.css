@@ -54,11 +54,9 @@ svg { flex: none; }
 .hero h1 { display: grid; justify-items: start; gap: 8px; font-family: var(--serif); font-weight: 700; line-height: 1; }
 .hero h1 span { font-size: clamp(23px, 3vw, 44px); letter-spacing: .11em; }
 .hero h1 strong { font-size: clamp(62px, 7vw, 104px); font-weight: 700; letter-spacing: .045em; }
-.hero-art { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; }
+.hero-art { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; min-width: 0; }
 .hero-artwork { display: block; overflow: hidden; height: clamp(250px, 23vw, 322px); border: 1px solid #bbae90; background: #dbca9c; }
 .hero-artwork img { display: block; margin-left: -8%; width: 116%; height: 100%; object-fit: cover; object-position: 50% 40%; }
-.hero-art figcaption { margin-top: 7px; text-align: right; color: var(--quiet); font-size: 11px; letter-spacing: .035em; }
-.hero-art a { text-decoration-color: var(--rule); text-underline-offset: 3px; }
 
 .family-search { grid-column: 1; position: relative; max-width: 445px; }
 .search-input { display: flex; align-items: center; gap: 11px; padding-inline: 13px; background: var(--surface); color: var(--red); border: 1px solid var(--rule); border-radius: 2px; }
@@ -207,7 +205,6 @@ svg { flex: none; }
   .hero h1 strong { font-size: clamp(39px, 13vw, 67px); letter-spacing: 0; }
   .hero-art { grid-row: 1; }
   .hero-artwork { height: clamp(112px, 30vw, 190px); }
-  .hero-art figcaption { font-size: 9px; margin-top: 4px; }
   .family-search { grid-column: 1 / -1; grid-row: 2; max-width: none; }
   .search-input input { min-height: 44px; }
   .ancestor-line { grid-template-columns: 1fr; align-items: start; gap: 7px; padding-block: 12px; }
@@ -238,4 +235,67 @@ svg { flex: none; }
   .workspace-toolbar h2 { font-size: 21px; }
   .view-switch svg { display: none; }
   .person-button { padding-inline: 5px; }
+}
+
+.family-tools { display: flex; gap: 8px; padding-top: 14px; }
+.family-tools .button { background: #fbf4e7; }
+.family-tools .button:hover { background: var(--wash); }
+.family-tools svg { color: var(--red); }
+
+.family-feature { padding-top: 18px; }
+.self-note { margin-block: 10px 15px; color: var(--quiet); font-size: 13px; }
+.self-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.self-actions button:disabled { cursor: default; }
+.family-feature h2 { padding-right: 31px; font: 700 27px/1.25 var(--serif); }
+.relationship-pickers { display: grid; gap: 13px; margin-block: 20px 17px; }
+.person-picker { min-width: 0; }
+.person-picker label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 700; }
+.picker-input { display: flex; align-items: center; border: 1px solid var(--rule); background: var(--paper); border-radius: 2px; }
+.picker-input:focus-within { outline: 2px solid var(--red); outline-offset: 2px; }
+.picker-input input { flex: 1; min-width: 0; min-height: 44px; padding: 6px 9px; border: 0; background: transparent; outline: 0; font-size: 16px; }
+.picker-input input::-webkit-search-cancel-button { display: none; }
+.picker-results { max-height: 190px; overflow: auto; background: var(--surface); border: 1px solid var(--rule); border-top: 0; }
+.picker-results ul, .kinship-path, .birthday-list ul { list-style: none; margin: 0; padding: 0; }
+.picker-results button { display: grid; text-align: left; width: 100%; gap: 2px; min-height: 45px; padding: 5px 9px; border: 0; border-bottom: 1px solid var(--light-rule); background: transparent; }
+.picker-results button:hover { background: var(--wash); }
+.picker-results strong, .kinship-person { font: 700 15px/1.3 var(--serif); }
+.picker-results small, .picker-results p, .relationship-result > p { color: var(--quiet); font-size: 12px; }
+.picker-results p { padding: 8px; }
+.relationship-result { padding-top: 14px; border-top: 1px solid var(--rule); }
+.relationship-result h3 { margin-top: 3px; color: var(--red); font: 700 22px/1.3 var(--serif); }
+.kinship-path { display: grid; gap: 2px; margin-block: 14px; }
+.kinship-path li { display: grid; gap: 2px; }
+.kinship-person { display: block; padding: 7px 9px; border: 1px solid var(--light-rule); background: var(--paper); }
+.kinship-path li:first-child .kinship-person, .kinship-path li:last-child .kinship-person { border-color: var(--red); }
+.kinship-step { display: flex; align-items: center; gap: 6px; padding: 3px 8px; color: var(--quiet); font-size: 11px; }
+
+.chart-route { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 4px 9px 4px 13px; background: var(--red-wash); border-bottom: 1px solid var(--rule); }
+.chart-route strong { color: var(--red); font: 700 16px/1.3 var(--serif); }
+.chart-route p { color: var(--ink); font-size: 12px; overflow-wrap: anywhere; }
+.chart-couple[data-route-partnership] { background: var(--red-wash); }
+.chart-couple[data-route-partnership] .relationship { color: var(--red); }
+.chart-household .person-button[data-highlight="path"] { background: var(--red-wash); border-color: var(--red); }
+.chart-household .person-button[data-highlight="endpoint"] { background: var(--red); color: var(--surface); border-color: var(--red); }
+.chart-household .person-button[data-highlight="endpoint"] .person-reading { color: var(--surface); }
+
+.birthday-month { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.birthday-month h3, .birthday-list h3 { font: 700 17px/1.3 var(--serif); }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; padding: 4px; border: 1px solid var(--rule); background: #f9f2e6; }
+.calendar-weekday { padding-block: 4px; color: var(--quiet); font-size: 11px; }
+.calendar-day { position: relative; display: grid; place-items: center; min-height: 38px; padding: 3px; border: 1px solid transparent; font-size: 13px; }
+.calendar-day[aria-current="date"] { border-color: var(--rule); }
+button.calendar-day { padding-bottom: 7px; color: var(--red); background: var(--red-wash); font-weight: 700; }
+button.calendar-day[aria-pressed="true"], button.calendar-day:hover { color: var(--surface); background: var(--red); }
+.calendar-day > span { position: absolute; bottom: 5px; left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.birthday-list { margin-top: 18px; }
+.birthday-list ul { display: grid; gap: 4px; margin-top: 8px; }
+.birthday-list li { display: grid; grid-template-columns: 65px minmax(0, 1fr); align-items: center; }
+.birthday-date { color: var(--red); font-weight: 700; font-size: 12px; }
+.birthday-list p { margin-top: 8px; color: var(--quiet); font-size: 13px; }
+
+@media (max-width: 740px) {
+  .family-tools { flex-wrap: wrap; padding-top: 10px; }
+  .family-tools .button { flex: 1 1 calc(50% - 4px); padding-inline: 5px; gap: 5px; font-size: 12px; }
+  .family-tools .self-tool { flex-basis: 100%; }
+  .family-feature h2 { font-size: 23px; }
 }
