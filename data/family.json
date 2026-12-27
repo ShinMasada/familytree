@@ -1,0 +1,922 @@
+{
+  "people": {
+    "masayoshi": {
+      "surname": "中山",
+      "givenName": "正義",
+      "surnameReading": "なかやま",
+      "givenReading": "まさよし"
+    },
+    "hatsue": {
+      "surname": "中山",
+      "givenName": "初枝",
+      "surnameReading": "なかやま",
+      "givenReading": "はつえ"
+    },
+    "nobue": {
+      "surname": "中山",
+      "givenName": "信枝",
+      "surnameReading": "なかやま",
+      "givenReading": "のぶえ",
+      "birthday": [
+        9,
+        15,
+        1948
+      ]
+    },
+    "kaoru": {
+      "surname": "中山",
+      "givenName": "薫",
+      "surnameReading": "なかやま",
+      "givenReading": "かおる"
+    },
+    "eri": {
+      "surname": "芦田",
+      "givenName": "恵理",
+      "surnameReading": "あしだ",
+      "givenReading": "えり"
+    },
+    "takashi": {
+      "surname": "芦田",
+      "givenName": "崇",
+      "surnameReading": "あしだ",
+      "givenReading": "たかし"
+    },
+    "sumie": {
+      "surname": "芦田",
+      "givenName": "純英",
+      "surnameReading": "あしだ",
+      "givenReading": "すみえ"
+    },
+    "ayane": {
+      "surname": "芦田",
+      "givenName": "絢音",
+      "surnameReading": "あしだ",
+      "givenReading": "あやね"
+    },
+    "ashida-child-3": {
+      "surname": "芦田",
+      "givenName": null,
+      "surnameReading": "あしだ",
+      "givenReading": null
+    },
+    "ashida-child-4": {
+      "surname": "芦田",
+      "givenName": null,
+      "surnameReading": "あしだ",
+      "givenReading": null
+    },
+    "chikako": {
+      "surname": "上原",
+      "givenName": "智香子",
+      "surnameReading": "うえはら",
+      "givenReading": "ちかこ"
+    },
+    "yasushi": {
+      "surname": "上原",
+      "givenName": "靖史",
+      "surnameReading": "うえはら",
+      "givenReading": "やすし"
+    },
+    "akie": {
+      "surname": "上原",
+      "givenName": null,
+      "surnameReading": "うえはら",
+      "givenReading": "あきえ"
+    },
+    "yusuke": {
+      "surname": "上原",
+      "givenName": null,
+      "surnameReading": "うえはら",
+      "givenReading": "ゆうすけ"
+    },
+    "takahiro": {
+      "surname": "中山",
+      "givenName": "貴裕",
+      "surnameReading": "なかやま",
+      "givenReading": "たかひろ"
+    },
+    "mizuki": {
+      "surname": "中山",
+      "givenName": null,
+      "surnameReading": "なかやま",
+      "givenReading": "みずき"
+    },
+    "renon": {
+      "surname": "中山",
+      "givenName": null,
+      "surnameReading": "なかやま",
+      "givenReading": "れのん"
+    },
+    "hayato": {
+      "surname": "中山",
+      "givenName": null,
+      "surnameReading": "なかやま",
+      "givenReading": "はやと"
+    },
+    "kazumi": {
+      "surname": null,
+      "givenName": "和美",
+      "surnameReading": null,
+      "givenReading": "かずみ"
+    },
+    "saki": {
+      "surname": null,
+      "givenName": "紗希",
+      "surnameReading": null,
+      "givenReading": "さき"
+    },
+    "yuna": {
+      "surname": null,
+      "givenName": "裕梨",
+      "surnameReading": null,
+      "givenReading": "ゆうな"
+    },
+    "atsushi": {
+      "surname": "中山",
+      "givenName": "淳之",
+      "surnameReading": "なかやま",
+      "givenReading": "あつし"
+    },
+    "maya": {
+      "surname": "中山",
+      "givenName": "麻矢",
+      "surnameReading": "なかやま",
+      "givenReading": "まや"
+    },
+    "yuzuki": {
+      "surname": "中山",
+      "givenName": "優月",
+      "surnameReading": "なかやま",
+      "givenReading": "ゆずき"
+    },
+    "ryoji": {
+      "surname": "中山",
+      "givenName": null,
+      "surnameReading": "なかやま",
+      "givenReading": "りょうじ"
+    },
+    "yoshiyuki": {
+      "surname": "西村",
+      "givenName": "義通",
+      "surnameReading": "にしむら",
+      "givenReading": "よしゆき"
+    },
+    "nao": {
+      "surname": "西村",
+      "givenName": "名央",
+      "surnameReading": "にしむら",
+      "givenReading": "なお"
+    },
+    "toma": {
+      "surname": "西村",
+      "givenName": null,
+      "surnameReading": "にしむら",
+      "givenReading": "とうま"
+    },
+    "shuma": {
+      "surname": "西村",
+      "givenName": null,
+      "surnameReading": "にしむら",
+      "givenReading": "しゅうま"
+    },
+    "miyoko": {
+      "surname": "黒田",
+      "givenName": "美代子",
+      "surnameReading": "くろだ",
+      "givenReading": "みよこ",
+      "birthday": [
+        3,
+        2,
+        1951
+      ]
+    },
+    "yutaka": {
+      "surname": "黒田",
+      "givenName": "寛",
+      "surnameReading": "くろだ",
+      "givenReading": "ゆたか",
+      "birthday": [
+        1,
+        1,
+        1950
+      ]
+    },
+    "koji": {
+      "surname": "黒田",
+      "givenName": "浩司",
+      "surnameReading": "くろだ",
+      "givenReading": "こうじ",
+      "birthday": [
+        12,
+        8,
+        1974
+      ]
+    },
+    "sawako": {
+      "surname": "黒田",
+      "givenName": "佐和子",
+      "surnameReading": "くろだ",
+      "givenReading": "さわこ",
+      "birthday": [
+        7,
+        21,
+        1974
+      ]
+    },
+    "chihiro": {
+      "surname": "黒田",
+      "givenName": "千尋",
+      "surnameReading": "くろだ",
+      "givenReading": "ちひろ",
+      "birthday": [
+        10,
+        26,
+        2009
+      ]
+    },
+    "shohei": {
+      "surname": "黒田",
+      "givenName": "祥平",
+      "surnameReading": "くろだ",
+      "givenReading": "しょうへい",
+      "birthday": [
+        3,
+        15,
+        2013
+      ]
+    },
+    "kanako": {
+      "surname": "浅井",
+      "givenName": "加奈子",
+      "surnameReading": "あさい",
+      "givenReading": "かなこ",
+      "birthday": [
+        1,
+        30,
+        1977
+      ]
+    },
+    "yuichi": {
+      "surname": "浅井",
+      "givenName": "雄一",
+      "surnameReading": "あさい",
+      "givenReading": "ゆういち",
+      "birthday": [
+        5,
+        27,
+        1976
+      ]
+    },
+    "satsuki": {
+      "surname": "浅井",
+      "givenName": "彩月",
+      "surnameReading": "あさい",
+      "givenReading": "さつき",
+      "birthday": [
+        5,
+        13,
+        2015
+      ]
+    },
+    "yudzuki": {
+      "surname": "浅井",
+      "givenName": "紬月",
+      "surnameReading": "あさい",
+      "givenReading": "ゆづき",
+      "birthday": [
+        5,
+        14,
+        2020
+      ]
+    },
+    "yasuhiro": {
+      "surname": "黒田",
+      "givenName": "泰広",
+      "surnameReading": "くろだ",
+      "givenReading": "やすひろ",
+      "birthday": [
+        2,
+        10,
+        1979
+      ]
+    },
+    "megumi": {
+      "surname": "黒田",
+      "givenName": "恵",
+      "surnameReading": "くろだ",
+      "givenReading": "めぐみ",
+      "birthday": [
+        11,
+        2,
+        1979
+      ]
+    },
+    "kuroda-saki": {
+      "surname": "黒田",
+      "givenName": "紗少",
+      "surnameReading": "くろだ",
+      "givenReading": "さき",
+      "birthday": [
+        6,
+        6,
+        2011
+      ]
+    },
+    "kohei": {
+      "surname": "黒田",
+      "givenName": "航平",
+      "surnameReading": "くろだ",
+      "givenReading": "こうへい",
+      "birthday": [
+        4,
+        29,
+        2015
+      ]
+    },
+    "sadako": {
+      "surname": "西田",
+      "givenName": "定子",
+      "surnameReading": "にしだ",
+      "givenReading": "さだこ",
+      "birthday": [
+        1,
+        1,
+        1953
+      ]
+    },
+    "mitsuo": {
+      "surname": "西田",
+      "givenName": "光男",
+      "surnameReading": "にしだ",
+      "givenReading": "みつお",
+      "uncertainReading": true
+    },
+    "kyu": {
+      "surname": "西田",
+      "givenName": "久",
+      "surnameReading": "にしだ",
+      "givenReading": "きゅう"
+    },
+    "nishida-partner": {
+      "surname": "西田",
+      "givenName": null,
+      "surnameReading": "にしだ",
+      "givenReading": null
+    },
+    "nishida-child-1": {
+      "surname": "西田",
+      "givenName": null,
+      "surnameReading": "にしだ",
+      "givenReading": null
+    },
+    "nishida-child-2": {
+      "surname": "西田",
+      "givenName": null,
+      "surnameReading": "にしだ",
+      "givenReading": null
+    },
+    "yasuko": {
+      "surname": "芝田",
+      "givenName": "易子",
+      "surnameReading": "しばた",
+      "givenReading": "やすこ",
+      "birthday": [
+        9,
+        11,
+        1955
+      ]
+    },
+    "masaharu": {
+      "surname": "芝田",
+      "givenName": "政春",
+      "surnameReading": "しばた",
+      "givenReading": "まさはる"
+    },
+    "namiko": {
+      "surname": null,
+      "givenName": "奈美子",
+      "surnameReading": "えんどう",
+      "givenReading": "なみこ",
+      "birthday": [
+        8,
+        21
+      ]
+    },
+    "endo-partner": {
+      "surname": null,
+      "givenName": null,
+      "surnameReading": "えんどう",
+      "givenReading": null
+    },
+    "kokomi": {
+      "surname": null,
+      "givenName": "心美",
+      "surnameReading": "えんどう",
+      "givenReading": "ここみ",
+      "birthday": [
+        7,
+        18
+      ]
+    },
+    "masaki": {
+      "surname": null,
+      "givenName": null,
+      "surnameReading": "えんどう",
+      "givenReading": "まさき",
+      "birthday": [
+        9,
+        17
+      ]
+    },
+    "miho": {
+      "surname": "芝田",
+      "givenName": "光穂",
+      "surnameReading": "しばた",
+      "givenReading": "みほ"
+    },
+    "yuri": {
+      "surname": null,
+      "givenName": "有梨",
+      "surnameReading": "ひだか",
+      "givenReading": "ゆり",
+      "birthday": [
+        7,
+        10
+      ]
+    },
+    "hidaka-partner": {
+      "surname": null,
+      "givenName": null,
+      "surnameReading": "ひだか",
+      "givenReading": null
+    },
+    "minori": {
+      "surname": null,
+      "givenName": null,
+      "surnameReading": "ひだか",
+      "givenReading": "みのり",
+      "birthday": [
+        9,
+        1
+      ]
+    },
+    "haru": {
+      "surname": null,
+      "givenName": null,
+      "surnameReading": "ひだか",
+      "givenReading": "はる",
+      "birthday": [
+        7,
+        2
+      ]
+    },
+    "kairi": {
+      "surname": null,
+      "givenName": null,
+      "surnameReading": "ひだか",
+      "givenReading": "かいり",
+      "birthday": [
+        10,
+        9
+      ]
+    },
+    "ikuko": {
+      "surname": "大杉",
+      "givenName": "育子",
+      "surnameReading": "おおすぎ",
+      "givenReading": "いくこ",
+      "birthday": [
+        6,
+        26,
+        1958
+      ]
+    },
+    "osugi-partner": {
+      "surname": null,
+      "givenName": null,
+      "surnameReading": null,
+      "givenReading": null
+    },
+    "takuya": {
+      "surname": "大杉",
+      "givenName": "拓也",
+      "surnameReading": "おおすぎ",
+      "givenReading": "たくや"
+    },
+    "yuka": {
+      "surname": "杉野",
+      "givenName": "有香",
+      "surnameReading": "すぎの",
+      "givenReading": "ゆか",
+      "birthday": [
+        9,
+        26
+      ]
+    },
+    "takeshi": {
+      "surname": "杉野",
+      "givenName": "毅",
+      "surnameReading": "すぎの",
+      "givenReading": "たけし",
+      "birthday": [
+        6,
+        24
+      ]
+    },
+    "kaho": {
+      "surname": "杉野",
+      "givenName": "花歩",
+      "surnameReading": "すぎの",
+      "givenReading": "かほ",
+      "birthday": [
+        11,
+        21
+      ]
+    },
+    "kippei": {
+      "surname": "杉野",
+      "givenName": "桔平",
+      "surnameReading": "すぎの",
+      "givenReading": "きっぺい",
+      "birthday": [
+        1,
+        7
+      ]
+    },
+    "shoko": {
+      "surname": "宮野",
+      "givenName": "翔子",
+      "surnameReading": "みやの",
+      "givenReading": "しょうこ",
+      "birthday": [
+        8,
+        26
+      ]
+    },
+    "miyano-partner": {
+      "surname": "宮野",
+      "givenName": null,
+      "surnameReading": "みやの",
+      "givenReading": null
+    },
+    "taishi": {
+      "surname": "宮野",
+      "givenName": "太志",
+      "surnameReading": "みやの",
+      "givenReading": "たいし",
+      "birthday": [
+        10,
+        16
+      ]
+    },
+    "kanta": {
+      "surname": "宮野",
+      "givenName": "幹太",
+      "surnameReading": "みやの",
+      "givenReading": "かんた",
+      "birthday": [
+        4,
+        5
+      ]
+    },
+    "kazuko": {
+      "surname": "中山",
+      "givenName": "数子",
+      "surnameReading": "なかやま",
+      "givenReading": "かずこ"
+    },
+    "sumiko": {
+      "surname": "正田",
+      "givenName": "須美子",
+      "surnameReading": "まさだ",
+      "givenReading": "すみこ",
+      "birthday": [
+        4,
+        25,
+        1969
+      ]
+    },
+    "osamu": {
+      "surname": "正田",
+      "givenName": "治",
+      "surnameReading": "まさだ",
+      "givenReading": "おさむ",
+      "birthday": [
+        6,
+        7,
+        1968
+      ]
+    },
+    "shinnosuke": {
+      "surname": "正田",
+      "givenName": "慎之助",
+      "surnameReading": "まさだ",
+      "givenReading": "しんのすけ",
+      "birthday": [
+        7,
+        27,
+        2007
+      ]
+    },
+    "rentaro": {
+      "surname": "正田",
+      "givenName": "連太郎",
+      "surnameReading": "まさだ",
+      "givenReading": "れんたろう",
+      "birthday": [
+        11,
+        23,
+        2010
+      ]
+    }
+  },
+  "branches": [
+    {
+      "id": "nakayama-nobue",
+      "label": "中山 信枝・薫",
+      "root": "nobue"
+    },
+    {
+      "id": "kuroda",
+      "label": "黒田 美代子・寛",
+      "root": "miyoko"
+    },
+    {
+      "id": "nishida",
+      "label": "西田 定子・光男",
+      "root": "sadako"
+    },
+    {
+      "id": "shibata",
+      "label": "芝田 易子・政春",
+      "root": "yasuko"
+    },
+    {
+      "id": "osugi",
+      "label": "大杉 育子",
+      "root": "ikuko"
+    },
+    {
+      "id": "nakayama-kazuko",
+      "label": "中山 数子",
+      "root": "kazuko"
+    },
+    {
+      "id": "masada",
+      "label": "正田 須美子・治",
+      "root": "sumiko"
+    }
+  ],
+  "unions": [
+    {
+      "id": "masayoshi-hatsue",
+      "people": [
+        "masayoshi",
+        "hatsue"
+      ]
+    },
+    {
+      "id": "nobue-kaoru",
+      "people": [
+        "nobue",
+        "kaoru"
+      ]
+    },
+    {
+      "id": "eri-takashi",
+      "people": [
+        "eri",
+        "takashi"
+      ]
+    },
+    {
+      "id": "chikako-yasushi",
+      "people": [
+        "chikako",
+        "yasushi"
+      ]
+    },
+    {
+      "id": "takahiro-mizuki",
+      "people": [
+        "takahiro",
+        "mizuki"
+      ],
+      "status": "remarried"
+    },
+    {
+      "id": "takahiro-kazumi",
+      "people": [
+        "takahiro",
+        "kazumi"
+      ],
+      "status": "divorced"
+    },
+    {
+      "id": "atsushi-maya",
+      "people": [
+        "atsushi",
+        "maya"
+      ]
+    },
+    {
+      "id": "yoshiyuki-nao",
+      "people": [
+        "yoshiyuki",
+        "nao"
+      ]
+    },
+    {
+      "id": "miyoko-yutaka",
+      "people": [
+        "miyoko",
+        "yutaka"
+      ]
+    },
+    {
+      "id": "koji-sawako",
+      "people": [
+        "koji",
+        "sawako"
+      ]
+    },
+    {
+      "id": "kanako-yuichi",
+      "people": [
+        "kanako",
+        "yuichi"
+      ]
+    },
+    {
+      "id": "yasuhiro-megumi",
+      "people": [
+        "yasuhiro",
+        "megumi"
+      ]
+    },
+    {
+      "id": "sadako-mitsuo",
+      "people": [
+        "sadako",
+        "mitsuo"
+      ]
+    },
+    {
+      "id": "kyu-partner",
+      "people": [
+        "kyu",
+        "nishida-partner"
+      ]
+    },
+    {
+      "id": "yasuko-masaharu",
+      "people": [
+        "yasuko",
+        "masaharu"
+      ]
+    },
+    {
+      "id": "namiko-partner",
+      "people": [
+        "namiko",
+        "endo-partner"
+      ]
+    },
+    {
+      "id": "yuri-partner",
+      "people": [
+        "yuri",
+        "hidaka-partner"
+      ]
+    },
+    {
+      "id": "ikuko-partner",
+      "people": [
+        "ikuko",
+        "osugi-partner"
+      ]
+    },
+    {
+      "id": "yuka-takeshi",
+      "people": [
+        "yuka",
+        "takeshi"
+      ]
+    },
+    {
+      "id": "shoko-partner",
+      "people": [
+        "shoko",
+        "miyano-partner"
+      ],
+      "status": "divorced"
+    },
+    {
+      "id": "sumiko-osamu",
+      "people": [
+        "sumiko",
+        "osamu"
+      ]
+    }
+  ],
+  "childrenByUnion": {
+    "eri-takashi": [
+      "sumie",
+      "ayane",
+      "ashida-child-3",
+      "ashida-child-4"
+    ],
+    "chikako-yasushi": [
+      "akie",
+      "yusuke"
+    ],
+    "takahiro-mizuki": [
+      "renon",
+      "hayato"
+    ],
+    "takahiro-kazumi": [
+      "saki",
+      "yuna"
+    ],
+    "atsushi-maya": [
+      "yuzuki",
+      "ryoji"
+    ],
+    "yoshiyuki-nao": [
+      "toma",
+      "shuma"
+    ],
+    "miyoko-yutaka": [
+      "koji",
+      "kanako",
+      "yasuhiro"
+    ],
+    "koji-sawako": [
+      "chihiro",
+      "shohei"
+    ],
+    "kanako-yuichi": [
+      "satsuki",
+      "yudzuki"
+    ],
+    "yasuhiro-megumi": [
+      "kuroda-saki",
+      "kohei"
+    ],
+    "sadako-mitsuo": [
+      "kyu"
+    ],
+    "kyu-partner": [
+      "nishida-child-1",
+      "nishida-child-2"
+    ],
+    "yasuko-masaharu": [
+      "namiko",
+      "miho",
+      "yuri"
+    ],
+    "namiko-partner": [
+      "kokomi",
+      "masaki"
+    ],
+    "yuri-partner": [
+      "minori",
+      "haru",
+      "kairi"
+    ],
+    "ikuko-partner": [
+      "takuya",
+      "yuka",
+      "shoko"
+    ],
+    "yuka-takeshi": [
+      "kaho",
+      "kippei"
+    ],
+    "shoko-partner": [
+      "taishi",
+      "kanta"
+    ],
+    "sumiko-osamu": [
+      "shinnosuke",
+      "rentaro"
+    ],
+    "masayoshi-hatsue": [
+      "nobue",
+      "miyoko",
+      "sadako",
+      "yasuko",
+      "ikuko",
+      "kazuko",
+      "sumiko"
+    ],
+    "nobue-kaoru": [
+      "eri",
+      "chikako",
+      "takahiro",
+      "atsushi",
+      "yoshiyuki"
+    ]
+  },
+  "root": "masayoshi"
+}

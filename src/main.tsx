@@ -4,13 +4,15 @@ import { App } from './App';
 import type { Family } from './family';
 import './styles.css';
 
+const rosterUrl = import.meta.env.MODE === 'pages' ? `${import.meta.env.BASE_URL}family.json` : '/api/family';
+
 function FamilyTree() {
   const [family, setFamily] = useState<Family>();
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/family', { signal: controller.signal })
+    fetch(rosterUrl, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error('Family data unavailable');
         return response.json() as Promise<Family>;

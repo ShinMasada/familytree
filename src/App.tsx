@@ -1,8 +1,8 @@
 import { lazy, Suspense, useCallback, useMemo, useState, type FormEvent } from 'react';
-import { CalendarDays, ChevronDown, ChevronRight, GitBranch, ListTree, Network, PencilLine, Search, UserRound, X } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronRight, GitBranch, ListTree, Network, Search, UserRound, X } from 'lucide-react';
 import { BirthdayCalendar } from './BirthdayCalendar';
 import { Ancestors, BranchView } from './BranchView';
-import { CorrectionForm, Dialog, Profile } from './Profile';
+import { CorrectionAction, CorrectionForm, Dialog, Profile } from './Profile';
 import { RelationshipFinder } from './RelationshipFinder';
 import { SelfView } from './SelfView';
 import { indexFamily, personName, personReading, searchPeople, type Branch, type ChartFocus, type Family } from './family';
@@ -141,10 +141,7 @@ export function App({ family }: { family: Family }) {
       <header className="site-header">
         <div className="container header-content">
           <div className="brand"><span className="brand-seal" aria-hidden="true">中山</span><span>家族の記録</span></div>
-          <button type="button" className="button button-outline header-correction"
-            onClick={() => setOverlay({ type: 'correction', personId: null })}>
-            <PencilLine size={16} /> 修正を送る
-          </button>
+          <CorrectionAction className="header-correction" onOpen={() => setOverlay({ type: 'correction', personId: null })} />
         </div>
       </header>
       <main className="container main-content">
@@ -155,7 +152,7 @@ export function App({ family }: { family: Family }) {
           </div>
           <FamilySearch family={family} branchByPerson={branchByPerson} onSelect={openPerson} />
           <figure className="hero-art">
-            <div className="hero-artwork"><img src="/art/ink-plum-and-bamboo.jpg" alt="" width="281" height="625" fetchPriority="high" /></div>
+            <div className="hero-artwork"><img src={`${import.meta.env.BASE_URL}art/ink-plum-and-bamboo.jpg`} alt="" width="281" height="625" fetchPriority="high" /></div>
           </figure>
         </section>
 
@@ -240,7 +237,7 @@ export function App({ family }: { family: Family }) {
           <BirthdayCalendar family={family} onSelect={openPerson} />
         </Dialog>
       )}
-      {overlay?.type === 'correction' && (
+      {import.meta.env.MODE !== 'pages' && overlay?.type === 'correction' && (
         <Dialog titleId="correction-title" onClose={() => setOverlay(null)}>
           <CorrectionForm
             person={overlay.personId ? family.people[overlay.personId] : undefined}

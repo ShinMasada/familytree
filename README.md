@@ -27,11 +27,30 @@ npm.cmd start
 
 Run `ipconfig` in another window and look for the computer's Wi-Fi IPv4 address. Open `http://<computer-ip>:4173` on the phone and sign in with username `family` and the preview password. Keep the server window open while using the site.
 
+## Publish on GitHub Pages
+
+The Pages build is static. The file `data/family.json` supplies the roster, including all recorded birth years, and is published with the site. Family members can open the site without signing in.
+
+1. Push these files to the repository on GitHub.
+2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
+3. In **Actions**, run **Deploy to GitHub Pages**. Changes pushed to `main` also run the workflow.
+
+To keep **修正を送る** on Pages, add an Actions repository variable named `VITE_CORRECTION_FORM_URL` under **Settings → Secrets and variables → Actions → Variables**. Set it to the URL family members can use to submit your form, then rerun the workflow.
+
+To build and preview the Pages version locally, run these commands from the project directory.
+
+```powershell
+npm.cmd run build:pages
+npx.cmd vite preview --outDir dist-pages --base /familytree/
+```
+
+Open [http://127.0.0.1:4173/familytree/](http://127.0.0.1:4173/familytree/). The preview uses the same project path as the GitHub Pages site.
+
 ## Update the family information
 
-The original roster lives in `data/family.private.json`. Keep a private backup. The file is ignored by Git. Set `FAMILY_DATA_FILE` if the file lives somewhere else. Paths can be absolute or relative to the project.
+Edit `data/family.json` to update the roster for GitHub Pages and the default Node version. For the Node version, you can set `FAMILY_DATA_FILE` to use a separate roster. Paths can be absolute or relative to the project.
 
-- `people` contains names, readings, and optional birthdays in month, day, year order. Leave a missing name part as `null`. The website only receives month and day.
+- `people` contains names, readings, and optional birthdays in month, day, year order. Leave a missing name part as `null`. Profiles show the year when it is recorded.
 - `root` is the person the full tree starts with.
 - `branches` lists the names and starting people for the seven second-generation branches.
 - `unions` records the two people in a partnership. Put the person connected to an earlier generation first. Set `status` to `divorced` or `remarried` when applicable.
@@ -40,7 +59,7 @@ The original roster lives in `data/family.private.json`. Keep a private backup. 
 
 ## Share privately with relatives
 
-Keep the code in a private GitHub repository and deploy it as a Node web service. The browser requests data and submits corrections through the Node server. [GitHub Pages hosting documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)
+For password-protected hosting, deploy the Node version. The browser requests data and submits corrections through the Node server.
 
 Render is one option for a single HTTPS link. Create a Web Service connected to the private repository. Use `npm ci && npm run build` for the build command and `npm start` for the start command. [Render Web Services](https://render.com/docs/web-services)
 

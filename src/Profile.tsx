@@ -56,6 +56,7 @@ export function Profile({ family, personId, generation, onSelect, onLocate, onRe
   onCorrect: () => void;
 }) {
   const person = family.people[personId];
+  const [birthMonth, birthDay, birthYear] = person.birthday ?? [];
   const parents = [...new Set(family.unions
     .filter((union) => family.childrenByUnion[union.id]?.includes(personId))
     .flatMap((union) => union.people))];
@@ -81,7 +82,7 @@ export function Profile({ family, personId, generation, onSelect, onLocate, onRe
       <dl className="profile-facts">
         <div>
           <dt><CalendarDays size={16} /> 誕生日</dt>
-          <dd>{person.birthday ? `${person.birthday[0]}月${person.birthday[1]}日` : '確認中'}</dd>
+          <dd>{person.birthday ? `${birthYear ? `${birthYear}年` : ''}${birthMonth}月${birthDay}日` : '確認中'}</dd>
         </div>
         {(!person.surname || !person.givenName || person.uncertainReading) && (
           <div><dt>確認中の項目</dt><dd>{[
@@ -105,10 +106,23 @@ export function Profile({ family, personId, generation, onSelect, onLocate, onRe
       <div className="profile-actions">
         <button type="button" className="button button-primary" onClick={onLocate}>全体図で見る <ArrowUpRight size={17} /></button>
         <button type="button" className="button button-outline" onClick={onRelate}><GitBranch size={16} /> 続柄を調べる</button>
-        <button type="button" className="button button-outline" onClick={onCorrect}><PencilLine size={16} /> 修正を送る</button>
+        <CorrectionAction onOpen={onCorrect} />
       </div>
     </>
   );
+}
+
+export function CorrectionAction({ onOpen, className }: { onOpen: () => void; className?: string }) {
+  const classes = ['button', 'button-outline', className].filter(Boolean).join(' ');
+  const label = <><PencilLine size={16} /> 修正を送る</>;
+
+  if (import.meta.env.MODE === 'pages') {
+    const formUrl = import.meta.env.VITE_CORRECTION_FORM_URL?.trim();
+    if (!formUrl || !/^https?:\/\//i.test(formUrl)) return null;
+    return <a className={classes} href={formUrl} target="_blank" rel="noopener noreferrer">{label}</a>;
+  }
+
+  return <button type="button" className={classes} onClick={onOpen}>{label}</button>;
 }
 
 export function CorrectionForm({ person, personId, onClose }: {

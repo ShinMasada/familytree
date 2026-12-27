@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node server.mjs --dev",
     "build": "tsc --noEmit && vite build",
+    "build:pages": "tsc --noEmit && node scripts/build-pages.mjs",
     "start": "node server.mjs"
   },
   "engines": {

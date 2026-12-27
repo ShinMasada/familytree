@@ -10,7 +10,7 @@ const dev = process.argv.includes('--dev');
 const host = process.env.HOST || '127.0.0.1';
 const port = Number(process.env.PORT || (dev ? 5173 : 4173));
 const password = process.env.FAMILY_PASSWORD;
-const dataFile = path.resolve(root, process.env.FAMILY_DATA_FILE || 'data/family.private.json');
+const dataFile = path.resolve(root, process.env.FAMILY_DATA_FILE || 'data/family.json');
 const correctionsFile = path.resolve(root, process.env.FAMILY_CORRECTIONS_FILE || 'data/corrections.private.jsonl');
 
 if (!password && (!dev || !['127.0.0.1', '::1', 'localhost'].includes(host))) {
@@ -18,11 +18,6 @@ if (!password && (!dev || !['127.0.0.1', '::1', 'localhost'].includes(host))) {
 }
 
 const { root: ancestorId, people, branches, unions, childrenByUnion } = JSON.parse(await readFile(dataFile, 'utf8'));
-const publicPeople = Object.fromEntries(Object.entries(people).map(([id, person]) => {
-  if (!person.birthday) return [id, person];
-  const [month, day] = person.birthday;
-  return [id, { ...person, birthday: [month, day] }];
-}));
 
 const app = express();
 const httpServer = createServer(app);
@@ -45,7 +40,7 @@ if (password) {
 
 app.get('/api/family', (_request, response) => {
   response.set('Cache-Control', 'private, no-store');
-  response.json({ root: ancestorId, people: publicPeople, branches, unions, childrenByUnion });
+  response.json({ root: ancestorId, people, branches, unions, childrenByUnion });
 });
 
 app.post('/api/corrections', express.json({ limit: '8kb' }), async (request, response) => {
