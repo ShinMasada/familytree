@@ -58,7 +58,7 @@ function Household({ data }: NodeProps<HouseholdNode>) {
         );
       })}
       {childrenControl && (
-        <button className="chart-branch-button nodrag nopan" type="button"
+        <button className="chart-branch-button nodrag" type="button"
           aria-expanded={childrenControl.open} onClick={childrenControl.toggle}>
           {childrenControl.open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
           {childrenControl.open ? '子どもをたたむ' : '子どもを表示'}

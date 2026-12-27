@@ -50,7 +50,7 @@ Open [http://127.0.0.1:4173/familytree/](http://127.0.0.1:4173/familytree/). The
 
 Edit `data/family.json` to update the roster for GitHub Pages and the default Node version. For the Node version, you can set `FAMILY_DATA_FILE` to use a separate roster. Paths can be absolute or relative to the project.
 
-- `people` contains names, readings, and optional birthdays in month, day, year order. Leave a missing name part as `null`. Profiles show the year when it is recorded.
+- `people` contains names, readings, and optional birthdays in month, day, year order. Leave a missing name part as `null`. Profiles show the year when it is recorded. Add `gender.label` where known. Omit `gender` when the value is unknown.
 - `root` is the person the full tree starts with.
 - `branches` lists the names and starting people for the seven second-generation branches.
 - `unions` records the people in each household. Put the person connected to an earlier generation first. List one parent when the tree shows only that parent. Set `status` to `divorced` or `remarried` when applicable.

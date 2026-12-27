@@ -8,6 +8,7 @@ export type Person = {
   givenReading: string | null;
   birthday?: [month: number, day: number, year?: number];
   uncertainReading?: boolean;
+  gender?: { label: string };
 };
 
 export type Branch = { id: string; label: string; root: string };

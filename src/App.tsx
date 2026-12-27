@@ -13,7 +13,7 @@ type View = 'branches' | 'overview';
 type Overlay =
   | { type: 'profile'; personId: string }
   | { type: 'correction'; personId: string | null }
-  | { type: 'relationship'; start?: string }
+  | { type: 'relationship'; start?: string; end?: string }
   | { type: 'birthdays' }
   | { type: 'self' };
 
@@ -89,6 +89,7 @@ export function App({ family }: { family: Family }) {
   const [chartFocus, setChartFocus] = useState<ChartFocus>(firstGeneration ? { personId: selfId } : {});
   const branch = family.branches.find((item) => item.id === branchId)!;
   const count = Object.keys(family.people).length;
+  const selfRelationship = selfId && overlay?.type === 'profile' && selfId !== overlay.personId ? selfId : undefined;
 
   function chooseBranch(id: string) {
     setBranchId(id);
@@ -158,7 +159,7 @@ export function App({ family }: { family: Family }) {
 
         <Ancestors family={family} onSelect={openPerson} />
         <div className="family-tools" role="group" aria-label="家族の記録を調べる">
-          <button type="button" className="button button-outline" onClick={() => setOverlay({ type: 'relationship' })}>
+          <button type="button" className="button button-outline" onClick={() => setOverlay({ type: 'relationship', start: selfId ?? undefined })}>
             <GitBranch size={17} /> 続柄を調べる
           </button>
           <button type="button" className="button button-outline" onClick={() => setOverlay({ type: 'birthdays' })}>
@@ -218,13 +219,16 @@ export function App({ family }: { family: Family }) {
           <Profile family={family} personId={overlay.personId} generation={generations.get(overlay.personId)}
             onSelect={openPerson}
             onLocate={() => showChart({ personId: overlay.personId, branchId: branchByPerson.get(overlay.personId)?.id })}
-            onRelate={() => setOverlay({ type: 'relationship', start: overlay.personId })}
+            relateToSelf={Boolean(selfRelationship)}
+            onRelate={() => setOverlay(selfRelationship
+              ? { type: 'relationship', start: selfRelationship, end: overlay.personId }
+              : { type: 'relationship', start: overlay.personId })}
             onCorrect={() => setOverlay({ type: 'correction', personId: overlay.personId })} />
         </Dialog>
       )}
       {overlay?.type === 'relationship' && (
         <Dialog titleId="relationship-title" onClose={() => setOverlay(null)}>
-          <RelationshipFinder family={family} start={overlay.start} onLocate={(relationship) => showChart({ relationship })} />
+          <RelationshipFinder family={family} start={overlay.start} end={overlay.end} onLocate={(relationship) => showChart({ relationship })} />
         </Dialog>
       )}
       {overlay?.type === 'self' && (

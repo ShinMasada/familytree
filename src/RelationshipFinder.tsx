@@ -4,13 +4,14 @@ import { personName, type Family } from './family';
 import { PersonPicker } from './PersonPicker';
 import { findRelationship, stepLabel, type RelationshipPath } from './relationships';
 
-export function RelationshipFinder({ family, start, onLocate }: {
+export function RelationshipFinder({ family, start, end, onLocate }: {
   family: Family;
   start?: string;
+  end?: string;
   onLocate: (path: RelationshipPath) => void;
 }) {
   const [first, setFirst] = useState<string | null>(start ?? null);
-  const [second, setSecond] = useState<string | null>(null);
+  const [second, setSecond] = useState<string | null>(end ?? null);
   const path = useMemo(() => first && second ? findRelationship(family, first, second) : null, [family, first, second]);
 
   return (
@@ -27,7 +28,7 @@ export function RelationshipFinder({ family, start, onLocate }: {
           <ol className="kinship-path" aria-label="家族のつながり">
             {path.people.map((id, index) => (
               <li key={id}>
-                {index > 0 && <span className="kinship-step"><ArrowDown size={15} aria-hidden="true" /> {stepLabel(path.steps[index - 1])}</span>}
+                {index > 0 && <span className="kinship-step"><ArrowDown size={15} aria-hidden="true" /> {stepLabel(path.steps[index - 1], family.people[id])}</span>}
                 <span className="kinship-person">{personName(family.people[id])}</span>
               </li>
             ))}

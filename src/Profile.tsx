@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowUpRight, CalendarDays, Check, ChevronRight, GitBranch, PencilLine, UserRound, X } from 'lucide-react';
 import { personName, personReading, type Family, type Person } from './family';
+import { parentsOf, siblingLabel } from './relationships';
 
 export function PersonMark({ person }: { person: Person }) {
   const initial = (person.givenName ?? person.givenReading ?? person.surname)?.[0];
@@ -46,27 +47,31 @@ export function Dialog({ titleId, onClose, children }: {
   );
 }
 
-export function Profile({ family, personId, generation, onSelect, onLocate, onRelate, onCorrect }: {
+export function Profile({ family, personId, generation, onSelect, onLocate, onRelate, relateToSelf, onCorrect }: {
   family: Family;
   personId: string;
   generation?: number;
   onSelect: (id: string) => void;
   onLocate: () => void;
   onRelate: () => void;
+  relateToSelf: boolean;
   onCorrect: () => void;
 }) {
   const person = family.people[personId];
   const [birthMonth, birthDay, birthYear] = person.birthday ?? [];
-  const parents = [...new Set(family.unions
-    .filter((union) => family.childrenByUnion[union.id]?.includes(personId))
-    .flatMap((union) => union.people))];
+  const parents = parentsOf(family, personId);
+  const siblings = [...new Set(family.unions
+    .filter(({ people }) => people.some((id) => parents.includes(id)))
+    .flatMap(({ id }) => family.childrenByUnion[id] ?? []))]
+    .filter((id) => id !== personId);
   const unions = family.unions.filter((union) => union.people.includes(personId));
 
-  function relative(id: string) {
+  function relative(id: string, label?: string) {
     return (
       <button type="button" className="relative-link" key={id} onClick={() => onSelect(id)}>
         <PersonMark person={family.people[id]} />
         <span>{personName(family.people[id])}</span>
+        {label && <span className="relative-role">{label}</span>}
         <ChevronRight size={16} />
       </button>
     );
@@ -84,6 +89,12 @@ export function Profile({ family, personId, generation, onSelect, onLocate, onRe
           <dt><CalendarDays size={16} /> 誕生日</dt>
           <dd>{person.birthday ? `${birthYear ? `${birthYear}年` : ''}${birthMonth}月${birthDay}日` : '確認中'}</dd>
         </div>
+        {person.gender && (
+          <div>
+            <dt>性別</dt>
+            <dd>{person.gender.label}</dd>
+          </div>
+        )}
         {(!person.surname || !person.givenName || person.uncertainReading) && (
           <div><dt>確認中の項目</dt><dd>{[
             !person.surname && '名字',
@@ -92,7 +103,13 @@ export function Profile({ family, personId, generation, onSelect, onLocate, onRe
           ].filter(Boolean).join('・')}</dd></div>
         )}
       </dl>
-      {parents.length > 0 && <section className="profile-relatives"><h3>親</h3>{parents.map(relative)}</section>}
+      {parents.length > 0 && <section className="profile-relatives"><h3>親</h3>{parents.map((id) => relative(id))}</section>}
+      {siblings.length > 0 && (
+        <section className="profile-relatives">
+          <h3>きょうだい</h3>
+          {siblings.map((id) => relative(id, siblingLabel(family, personId, id)))}
+        </section>
+      )}
       {unions.map((union) => {
         const children = family.childrenByUnion[union.id] ?? [];
         const partnerId = union.people.find((id) => id !== personId);
@@ -104,13 +121,13 @@ export function Profile({ family, personId, generation, onSelect, onLocate, onRe
                 {relative(partnerId)}
               </>
             )}
-            {children.length > 0 && <><h3>子ども</h3>{children.map(relative)}</>}
+            {children.length > 0 && <><h3>子ども</h3>{children.map((id) => relative(id))}</>}
           </section>
         );
       })}
       <div className="profile-actions">
         <button type="button" className="button button-primary" onClick={onLocate}>全体図で見る <ArrowUpRight size={17} /></button>
-        <button type="button" className="button button-outline" onClick={onRelate}><GitBranch size={16} /> 続柄を調べる</button>
+        <button type="button" className="button button-outline" onClick={onRelate}><GitBranch size={16} /> {relateToSelf ? '自分との続柄' : '続柄を調べる'}</button>
         <CorrectionAction onOpen={onCorrect} />
       </div>
     </>
