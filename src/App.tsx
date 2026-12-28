@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { CalendarDays, ChevronDown, ChevronRight, GitBranch, ListTree, Network, Printer, Search, UserRound, X } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronRight, GitBranch, ListTree, Network, Search, UserRound, X } from 'lucide-react';
 import { BirthdayCalendar } from './BirthdayCalendar';
 import { Ancestors, BranchView } from './BranchView';
 import { CorrectionAction, CorrectionForm, Dialog, Profile } from './Profile';
@@ -185,9 +185,6 @@ export function App({ family }: { family: Family }) {
           </button>
           <button type="button" className="button button-outline self-tool" onClick={() => setOverlay({ type: 'self' })}>
             <UserRound size={17} /> 自分から見る
-          </button>
-          <button type="button" className="button button-outline print-tool" onClick={() => setOverlay({ type: 'print' })}>
-            <Printer size={17} /> 印刷用の家系図
           </button>
         </div>
 
