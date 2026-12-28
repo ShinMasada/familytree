@@ -298,6 +298,5 @@ button.calendar-day[aria-pressed="true"], button.calendar-day:hover { color: var
 @media (max-width: 740px) {
   .family-tools { flex-wrap: wrap; padding-top: 10px; }
   .family-tools .button { flex: 1 1 calc(50% - 4px); padding-inline: 5px; gap: 5px; font-size: 12px; }
-  .family-tools .self-tool { flex-basis: 100%; }
   .family-feature h2 { font-size: 23px; }
 }

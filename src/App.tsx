@@ -1,11 +1,14 @@
 import { lazy, Suspense, useCallback, useMemo, useState, type FormEvent } from 'react';
-import { CalendarDays, ChevronDown, ChevronRight, GitBranch, ListTree, Network, Search, UserRound, X } from 'lucide-react';
+import { flushSync } from 'react-dom';
+import { CalendarDays, ChevronDown, ChevronRight, GitBranch, ListTree, Network, Printer, Search, UserRound, X } from 'lucide-react';
 import { BirthdayCalendar } from './BirthdayCalendar';
 import { Ancestors, BranchView } from './BranchView';
 import { CorrectionAction, CorrectionForm, Dialog, Profile } from './Profile';
+import { PrintableTree, PrintOptions, type PrintSelection } from './PrintTree';
 import { RelationshipFinder } from './RelationshipFinder';
 import { SelfView } from './SelfView';
 import { indexFamily, personName, personReading, searchPeople, type Branch, type ChartFocus, type Family } from './family';
+import { useSearchPanel } from './useSearchPanel';
 
 const Overview = lazy(() => import('./Overview'));
 const selfViewKey = 'familytree.self';
@@ -15,7 +18,8 @@ type Overlay =
   | { type: 'correction'; personId: string | null }
   | { type: 'relationship'; start?: string; end?: string }
   | { type: 'birthdays' }
-  | { type: 'self' };
+  | { type: 'self' }
+  | { type: 'print' };
 
 function FamilySearch({ family, branchByPerson, onSelect }: {
   family: Family;
@@ -23,8 +27,8 @@ function FamilySearch({ family, branchByPerson, onSelect }: {
   onSelect: (id: string) => void;
 }) {
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState(false);
-  const matches = searchPeople(family.people, query);
+  const { panel, open, setOpen } = useSearchPanel<HTMLFormElement>(select);
+  const matches = searchPeople(family.people, query, { romaji: true });
   const showResults = open && query.trim().length > 0;
 
   function select(id: string) {
@@ -39,12 +43,11 @@ function FamilySearch({ family, branchByPerson, onSelect }: {
   }
 
   return (
-    <form className="family-search" role="search" onSubmit={submit}
-      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
+    <form ref={panel} className="family-search" role="search" onSubmit={submit}
       onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false); }}>
       <div className="search-input">
         <Search size={20} />
-        <input type="search" value={query} aria-label="家族を検索" placeholder="名前・よみがなで検索"
+        <input type="search" value={query} aria-label="家族を検索" placeholder="名前・かな・ローマ字で検索"
           onFocus={() => setOpen(true)} onChange={(event) => { setQuery(event.target.value); setOpen(true); }} />
         {query.length > 0 && <button type="button" className="icon-button" aria-label="検索語を消す"
           onClick={() => setQuery('')}><X size={17} /></button>}
@@ -56,7 +59,7 @@ function FamilySearch({ family, branchByPerson, onSelect }: {
             <ul aria-label="検索結果">
               {matches.map(([id, person]) => (
                 <li key={id}>
-                  <button type="button" onClick={() => select(id)}>
+                  <button type="button" data-search-result={id} onClick={() => select(id)}>
                     <span><strong>{personName(person)}</strong><small>{personReading(person)}</small></span>
                     <span className="search-branch">{branchByPerson.get(id)?.label ?? '第1世代'}</span>
                     <ChevronRight size={16} />
@@ -82,11 +85,17 @@ export function App({ family }: { family: Family }) {
     }
   });
   const selfBranch = selfId ? branchByPerson.get(selfId) : undefined;
-  const firstGeneration = selfId && !selfBranch;
   const [branchId, setBranchId] = useState(selfBranch?.id ?? family.branches[0].id);
-  const [view, setView] = useState<View>(firstGeneration ? 'overview' : 'branches');
+  const [view, setView] = useState<View>('overview');
   const [overlay, setOverlay] = useState<Overlay | null>(null);
-  const [chartFocus, setChartFocus] = useState<ChartFocus>(firstGeneration ? { personId: selfId } : {});
+  const [printSelection, setPrintSelection] = useState<PrintSelection>(() => ({
+    branchIds: family.branches.map(({ id }) => id),
+    through: generationCount,
+  }));
+  const [chartFocus, setChartFocus] = useState<ChartFocus>(() => {
+    if (selfBranch) return { branchId: selfBranch.id };
+    return selfId ? { personId: selfId } : {};
+  });
   const branch = family.branches.find((item) => item.id === branchId)!;
   const count = Object.keys(family.people).length;
   const selfRelationship = selfId && overlay?.type === 'profile' && selfId !== overlay.personId ? selfId : undefined;
@@ -111,6 +120,15 @@ export function App({ family }: { family: Family }) {
     setChartFocus(focus);
     setView('overview');
     goToTree();
+  }
+
+  function printTree(selection: PrintSelection) {
+    // Commit the selected pages before opening the native print dialog.
+    flushSync(() => {
+      setPrintSelection(selection);
+      setOverlay(null);
+    });
+    window.print();
   }
 
   function chooseSelf(id: string | null) {
@@ -167,6 +185,9 @@ export function App({ family }: { family: Family }) {
           </button>
           <button type="button" className="button button-outline self-tool" onClick={() => setOverlay({ type: 'self' })}>
             <UserRound size={17} /> 自分から見る
+          </button>
+          <button type="button" className="button button-outline print-tool" onClick={() => setOverlay({ type: 'print' })}>
+            <Printer size={17} /> 印刷用の家系図
           </button>
         </div>
 
@@ -236,6 +257,11 @@ export function App({ family }: { family: Family }) {
           <SelfView people={family.people} current={selfId} onSave={chooseSelf} />
         </Dialog>
       )}
+      {overlay?.type === 'print' && (
+        <Dialog titleId="print-tree-title" onClose={() => setOverlay(null)}>
+          <PrintOptions branches={family.branches} generationCount={generationCount} selection={printSelection} onPrint={printTree} />
+        </Dialog>
+      )}
       {overlay?.type === 'birthdays' && (
         <Dialog titleId="birthdays-title" onClose={() => setOverlay(null)}>
           <BirthdayCalendar family={family} onSelect={openPerson} />
@@ -248,6 +274,7 @@ export function App({ family }: { family: Family }) {
             personId={overlay.personId} onClose={() => setOverlay(null)} />
         </Dialog>
       )}
+      <PrintableTree family={family} selection={printSelection} />
     </>
   );
 }

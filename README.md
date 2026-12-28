@@ -46,6 +46,10 @@ npx.cmd vite preview --outDir dist-pages --base /familytree/
 
 Open [http://127.0.0.1:4173/familytree/](http://127.0.0.1:4173/familytree/). The preview uses the same project path as the GitHub Pages site.
 
+## Print the family tree
+
+Open **印刷用の家系図** below the first-generation couple. Select branches and a generation limit, then tap **印刷・PDF保存**. The A4 landscape layout starts with the selected branches' connection to the first generation, followed by detail pages for third and later generations.
+
 ## Update the family information
 
 Edit `data/family.json` to update the roster for GitHub Pages and the default Node version. For the Node version, you can set `FAMILY_DATA_FILE` to use a separate roster. Paths can be absolute or relative to the project.

@@ -14,7 +14,7 @@ export type RelationshipPath = {
   label: string;
 };
 
-function genderTerm(person: Person | undefined, neutral: string, male = `${neutral}（男性）`, female = `${neutral}（女性）`) {
+function genderTerm(person: Person | undefined, neutral: string, male = neutral, female = neutral) {
   if (person?.gender?.label === '男性') return male;
   if (person?.gender?.label === '女性') return female;
   return neutral;
@@ -71,19 +71,67 @@ const kinshipLabels: Record<string, [neutral: string, male?: string, female?: st
   '3,3': ['はとこ'],
 };
 
-function pathLabel(family: Family, steps: RelationshipStep[]) {
+function lineageKey(steps: RelationshipStep[]) {
+  const parentCount = steps.filter((step) => step.kind === 'parent').length;
+  if (!steps.slice(parentCount).every((step) => step.kind === 'child')) return undefined;
+  return `${parentCount},${steps.length - parentCount}`;
+}
+
+function lineageLabel(family: Family, steps: RelationshipStep[]) {
+  const first = steps[0];
   const last = steps.at(-1)!;
   const person = family.people[last.to];
   if (steps.length === 1) return stepLabel(last, person);
-  if (steps.some((step) => step.kind === 'partner')) return '婚姻を通じたつながり';
 
-  const parentCount = steps.filter((step) => step.kind === 'parent').length;
-  if (steps.slice(parentCount).some((step) => step.kind === 'parent')) return '家系図上のつながり';
-  const childCount = steps.length - parentCount;
-  if (parentCount === 1 && childCount === 1) return siblingLabel(family, steps[0].from, last.to);
+  const key = lineageKey(steps);
+  if (key === '1,1') return siblingLabel(family, first.from, last.to);
+  const terms = key ? kinshipLabels[key] : undefined;
+  return terms ? genderTerm(person, ...terms) : undefined;
+}
 
-  const terms = kinshipLabels[`${parentCount},${childCount}`];
-  return terms ? genderTerm(person, ...terms) : '家系図上のつながり';
+function marriagePathLabel(family: Family, steps: RelationshipStep[]) {
+  const parts: string[] = [];
+  let lineageStart = 0;
+
+  function appendLineage(segment: RelationshipStep[]) {
+    if (segment.length === 0) return;
+    const label = lineageLabel(family, segment);
+    if (label) parts.push(label);
+    else parts.push(...segment.map((step) => stepLabel(step, family.people[step.to])));
+  }
+
+  for (const [index, step] of steps.entries()) {
+    if (step.kind !== 'partner') continue;
+    appendLineage(steps.slice(lineageStart, index));
+    const partner = family.people[step.to];
+    const label = parts.at(-1) === 'いとこ' && !step.status
+      ? genderTerm(partner, '配偶者', '旦那', '嫁')
+      : stepLabel(step, partner);
+    parts.push(label);
+    lineageStart = index + 1;
+  }
+
+  appendLineage(steps.slice(lineageStart));
+  return parts.join('の');
+}
+
+function pathLabel(family: Family, steps: RelationshipStep[]) {
+  const first = steps[0];
+  const last = steps.at(-1)!;
+  const person = family.people[last.to];
+  const direct = lineageLabel(family, steps);
+  if (direct) return direct;
+
+  if (last.kind === 'partner' && last.status !== 'divorced') {
+    const spouseOf = lineageKey(steps.slice(0, -1));
+    if (spouseOf === '2,1' || spouseOf === '3,1') return genderTerm(person, ...kinshipLabels[spouseOf]);
+  }
+  if (first.kind === 'partner' && first.status !== 'divorced') {
+    const spouseRelative = lineageKey(steps.slice(1));
+    if (spouseRelative === '1,2' || spouseRelative === '1,3') return genderTerm(person, ...kinshipLabels[spouseRelative]);
+  }
+
+  return steps.some((step) => step.kind === 'partner') ? marriagePathLabel(family, steps) : '家系図上のつながり';
 }
 
 export function findRelationship(family: Family, from: string, to: string): RelationshipPath | null {

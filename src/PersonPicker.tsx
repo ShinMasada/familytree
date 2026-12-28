@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { X } from 'lucide-react';
 import { personName, personReading, searchPeople, type Family } from './family';
+import { useSearchPanel } from './useSearchPanel';
 
 export function PersonPicker({ people, label, selected, omit, onSelect }: {
   people: Family['people'];
@@ -9,23 +10,13 @@ export function PersonPicker({ people, label, selected, omit, onSelect }: {
   omit?: string | null;
   onSelect: (id: string | null) => void;
 }) {
-  const picker = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const inputId = useId();
   const resultsId = useId();
   const [query, setQuery] = useState('');
-  const [open, setOpen] = useState(false);
+  const { panel, open, setOpen } = useSearchPanel<HTMLDivElement>(choose);
   const matches = (query.trim() ? searchPeople(people, query, { romaji: true }) : Object.entries(people))
     .filter(([id]) => id !== omit);
-
-  useEffect(() => {
-    if (!open || selected) return;
-    function closeOnOutsidePress(event: PointerEvent) {
-      if (event.target instanceof Node && !picker.current?.contains(event.target)) setOpen(false);
-    }
-    document.addEventListener('pointerdown', closeOnOutsidePress, true);
-    return () => document.removeEventListener('pointerdown', closeOnOutsidePress, true);
-  }, [open, selected]);
 
   function choose(id: string, restoreFocus = false) {
     if (restoreFocus) input.current?.focus({ preventScroll: true });
@@ -47,10 +38,7 @@ export function PersonPicker({ people, label, selected, omit, onSelect }: {
   }
 
   return (
-    <div className="person-picker" ref={picker} onBlur={(event) => {
-      // WebKit can blur the input with no related target before the result receives its tap.
-      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-    }}>
+    <div className="person-picker" ref={panel}>
       <label htmlFor={inputId}>{label}</label>
       <div className="picker-input">
         <input ref={input} id={inputId} type="search" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="名前・かな・ローマ字で検索"
@@ -76,7 +64,7 @@ export function PersonPicker({ people, label, selected, omit, onSelect }: {
           {matches.length ? (
             <ul aria-label={`${label}の候補`}>
               {matches.map(([id, person]) => (
-                <li key={id}><button type="button" onClick={(event) => choose(id, event.detail === 0)}>
+                <li key={id}><button type="button" data-search-result={id} onClick={(event) => choose(id, event.detail === 0)}>
                   <strong>{personName(person)}</strong>
                   <small>{personReading(person)}{person.uncertainReading ? '？' : ''}</small>
                 </button></li>
