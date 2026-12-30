@@ -7,6 +7,7 @@ export type Person = {
   surnameReading: string | null;
   givenReading: string | null;
   birthday?: [month: number, day: number, year?: number];
+  deathDate?: [month: number, day: number, year: number];
   uncertainReading?: boolean;
   gender?: { label: string };
 };

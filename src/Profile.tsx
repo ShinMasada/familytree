@@ -47,6 +47,10 @@ export function Dialog({ titleId, onClose, children }: {
   );
 }
 
+function formatProfileDate([month, day, year]: NonNullable<Person['birthday']>) {
+  return `${year === undefined ? '' : `${year}年`}${month}月${day}日`;
+}
+
 export function Profile({ family, personId, generation, onSelect, onLocate, onRelate, relateToSelf, onCorrect }: {
   family: Family;
   personId: string;
@@ -58,7 +62,6 @@ export function Profile({ family, personId, generation, onSelect, onLocate, onRe
   onCorrect: () => void;
 }) {
   const person = family.people[personId];
-  const [birthMonth, birthDay, birthYear] = person.birthday ?? [];
   const parents = parentsOf(family, personId);
   const siblings = [...new Set(family.unions
     .filter(({ people }) => people.some((id) => parents.includes(id)))
@@ -87,8 +90,14 @@ export function Profile({ family, personId, generation, onSelect, onLocate, onRe
       <dl className="profile-facts">
         <div>
           <dt><CalendarDays size={16} /> 誕生日</dt>
-          <dd>{person.birthday ? `${birthYear ? `${birthYear}年` : ''}${birthMonth}月${birthDay}日` : '確認中'}</dd>
+          <dd>{person.birthday ? formatProfileDate(person.birthday) : '確認中'}</dd>
         </div>
+        {person.deathDate && (
+          <div>
+            <dt>没年月日</dt>
+            <dd>{formatProfileDate(person.deathDate)}</dd>
+          </div>
+        )}
         {person.gender && (
           <div>
             <dt>性別</dt>

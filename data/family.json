@@ -543,51 +543,69 @@
       "givenReading": "まさはる",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        1,
+        7,
+        1956
+      ],
+      "deathDate": [
+        7,
+        1,
+        2017
+      ]
     },
     "namiko": {
-      "surname": null,
-      "givenName": "奈美子",
+      "surname": "遠藤",
+      "givenName": "菜美子",
       "surnameReading": "えんどう",
       "givenReading": "なみこ",
       "birthday": [
         8,
-        21
+        21,
+        1982
       ],
       "gender": {
         "label": "女性"
       }
     },
     "endo-partner": {
-      "surname": null,
-      "givenName": null,
+      "surname": "遠藤",
+      "givenName": "憲太郎",
       "surnameReading": "えんどう",
-      "givenReading": null,
+      "givenReading": "けんたろう",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        1,
+        8,
+        1978
+      ]
     },
     "kokomi": {
-      "surname": null,
+      "surname": "遠藤",
       "givenName": "心美",
       "surnameReading": "えんどう",
       "givenReading": "ここみ",
       "birthday": [
         7,
-        18
+        18,
+        2013
       ],
       "gender": {
         "label": "女性"
       }
     },
     "masaki": {
-      "surname": null,
-      "givenName": null,
+      "surname": "遠藤",
+      "givenName": "真生",
       "surnameReading": "えんどう",
       "givenReading": "まさき",
       "birthday": [
         9,
-        17
+        17,
+        2018
       ],
       "gender": {
         "label": "男性"
@@ -600,33 +618,49 @@
       "givenReading": "みほ",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        2,
+        24,
+        1984
+      ],
+      "deathDate": [
+        10,
+        22,
+        2023
+      ]
     },
     "yuri": {
-      "surname": null,
+      "surname": "日高",
       "givenName": "有梨",
       "surnameReading": "ひだか",
       "givenReading": "ゆり",
       "birthday": [
         7,
-        10
+        10,
+        1987
       ],
       "gender": {
         "label": "女性"
       }
     },
     "hidaka-partner": {
-      "surname": null,
-      "givenName": null,
+      "surname": "日高",
+      "givenName": "史隆",
       "surnameReading": "ひだか",
-      "givenReading": null,
+      "givenReading": "ふみたか",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        10,
+        1,
+        1984
+      ]
     },
     "minori": {
-      "surname": null,
-      "givenName": null,
+      "surname": "日高",
+      "givenName": "実穂",
       "surnameReading": "ひだか",
       "givenReading": "みのり",
       "birthday": [
@@ -638,8 +672,8 @@
       }
     },
     "haru": {
-      "surname": null,
-      "givenName": null,
+      "surname": "日高",
+      "givenName": "陽",
       "surnameReading": "ひだか",
       "givenReading": "はる",
       "birthday": [
@@ -651,8 +685,8 @@
       }
     },
     "kairi": {
-      "surname": null,
-      "givenName": null,
+      "surname": "日高",
+      "givenName": "海里",
       "surnameReading": "ひだか",
       "givenReading": "かいり",
       "birthday": [
