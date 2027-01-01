@@ -1,5 +1,7 @@
 import { getLineage, type Family, type Lineage } from './family';
 
+export const printPaper = { width: 297, height: 210, margin: 7 } as const;
+
 export type TreeWriting = 'vertical' | 'horizontal';
 
 export type TreePrintSettings = {

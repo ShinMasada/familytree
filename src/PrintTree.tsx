@@ -1,8 +1,8 @@
-import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type RefObject } from 'react';
 import { Printer } from 'lucide-react';
 import { birthdayDates } from './birthdays';
 import { personName, personReading, type Branch, type Family, type Person } from './family';
-import { layoutPrintTree, type TreeWriting, type TreePrintSettings } from './printLayout';
+import { layoutPrintTree, printPaper, type TreeWriting, type TreePrintSettings } from './printLayout';
 import './print.css';
 
 export type PrintSelection = TreePrintSettings & { kind: 'tree' | 'birthdays' };
@@ -13,21 +13,38 @@ function generationLabel(from: number, through: number) {
   return from === through ? `第${from}世代` : `第${from}〜第${through}世代`;
 }
 
-export function PrintOptions({ branches, generationCount, selection, onPrint }: {
+export function PrintOptions({ branches, generationCount, selection, opensPdf, onPrint }: {
   branches: Branch[];
   generationCount: number;
   selection: PrintSelection;
-  onPrint: (selection: PrintSelection) => void;
+  opensPdf: boolean;
+  onPrint: (selection: PrintSelection) => string | void;
 }) {
   const [draft, setDraft] = useState(selection);
+  const [preview, setPreview] = useState<{ selection: PrintSelection; url: string }>();
+  const [printFailed, setPrintFailed] = useState(false);
   const { kind, writing, from, through, branchIds, includeBirthdays } = draft;
   const allSelected = branchIds.length === branches.length;
   const availableRanges = generationRanges.filter(([, end]) => end <= generationCount);
 
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPrintFailed(false);
+    try {
+      const url = onPrint(draft);
+      if (url) {
+        setPreview({ selection: draft, url });
+        window.open(url, '_blank', 'noopener');
+      }
+    } catch {
+      setPrintFailed(true);
+    }
+  }
+
   return (
     <section className="family-feature print-options">
       <h2 id="print-tree-title">印刷</h2>
-      <form onSubmit={(event) => { event.preventDefault(); onPrint(draft); }}>
+      <form onSubmit={submit}>
         <div className="print-fields">
           <label>
             印刷する内容
@@ -90,9 +107,14 @@ export function PrintOptions({ branches, generationCount, selection, onPrint }: 
         <div className="print-actions">
           <span>A4 横向き・1枚</span>
           <button type="submit" className="button button-primary" disabled={kind === 'tree' && through > 1 && branchIds.length === 0}>
-            <Printer size={17} /> 印刷・PDF保存
+            <Printer size={17} /> {opensPdf ? '印刷用PDFを開く' : '印刷・PDF保存'}
           </button>
         </div>
+        {opensPdf && <p className="print-note">PDFを開き、共有メニューから「プリント」を選びます。</p>}
+        {printFailed && <p className="form-error" role="alert">印刷の準備ができませんでした。もう一度お試しください。</p>}
+        {!printFailed && preview?.selection === draft && (
+          <a className="button button-outline" href={preview.url} target="_blank" rel="noopener">PDFを開き直す</a>
+        )}
       </form>
     </section>
   );
@@ -188,12 +210,13 @@ function BirthdayList({ family }: { family: Family }) {
   );
 }
 
-const paperWidth = 297;
-const paperHeight = 210;
-const pageMargin = 7;
+const { width: paperWidth, height: paperHeight, margin: pageMargin } = printPaper;
 
-export const PrintableDocument = memo(function PrintableDocument({ family, selection }: { family: Family; selection: PrintSelection }) {
-  const sheet = useRef<HTMLElement>(null);
+export const PrintableDocument = memo(function PrintableDocument({ family, selection, sheet }: {
+  family: Family;
+  selection: PrintSelection;
+  sheet: RefObject<HTMLElement | null>;
+}) {
   const content = useRef<HTMLDivElement>(null);
   const { kind, includeBirthdays } = selection;
   const chart = useMemo(() => kind === 'tree' ? layoutPrintTree(family, selection) : undefined, [family, kind, selection]);
@@ -201,17 +224,17 @@ export const PrintableDocument = memo(function PrintableDocument({ family, selec
   useLayoutEffect(() => {
     function fitToPage() {
       if (!sheet.current || !content.current) return;
-      const { clientWidth, clientHeight } = sheet.current;
+      const { width, height } = sheet.current.getBoundingClientRect();
       const { scrollWidth, scrollHeight } = content.current;
-      const scale = Math.min(1, clientWidth / scrollWidth, clientHeight / scrollHeight);
-      const inset = Math.max(0, (clientWidth - scrollWidth * scale) / 2);
+      const scale = Math.min(1, width / scrollWidth, height / scrollHeight);
+      const inset = Math.max(0, (width - scrollWidth * scale) / 2);
       content.current.style.transform = `translateX(${inset}px) scale(${scale})`;
     }
 
     fitToPage();
     window.addEventListener('beforeprint', fitToPage);
     return () => window.removeEventListener('beforeprint', fitToPage);
-  }, [family, selection]);
+  }, [family, selection, sheet]);
 
   const count = chart ? new Set(chart.cards.map(({ personId }) => personId)).size : Object.keys(family.people).length;
   return (

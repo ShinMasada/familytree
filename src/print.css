@@ -20,6 +20,7 @@
 .print-checkbox input { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--red); }
 .print-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: var(--quiet); font-size: 13px; }
 .print-actions button:disabled { cursor: default; }
+.print-note { color: var(--quiet); font-size: 13px; }
 
 .print-document {
   position: fixed;

@@ -1,10 +1,11 @@
-import { lazy, Suspense, useCallback, useMemo, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { CalendarDays, ChevronDown, ChevronRight, GitBranch, ListTree, Network, Printer, Search, X } from 'lucide-react';
 import { BirthdayCalendar } from './BirthdayCalendar';
 import { Ancestors, BranchView } from './BranchView';
 import { CorrectionAction, CorrectionForm, Dialog, Profile } from './Profile';
 import { PrintableDocument, PrintOptions, type PrintSelection } from './PrintTree';
+import { createPrintPdf, shouldOpenPrintPdf } from './printPdf';
 import { RelationshipFinder } from './RelationshipFinder';
 import { indexFamily, personName, personReading, searchPeople, type Branch, type ChartFocus, type Family } from './family';
 import { useSearchPanel } from './useSearchPanel';
@@ -76,6 +77,9 @@ export function App({ family }: { family: Family }) {
   const [branchId, setBranchId] = useState(family.branches[0].id);
   const [view, setView] = useState<View>('overview');
   const [overlay, setOverlay] = useState<Overlay | null>(null);
+  const printSheet = useRef<HTMLElement>(null);
+  const printPdfUrls = useRef<string[]>([]);
+  const opensPrintPdf = shouldOpenPrintPdf();
   const [printSelection, setPrintSelection] = useState<PrintSelection>(() => ({
     kind: 'tree',
     writing: 'vertical',
@@ -87,6 +91,14 @@ export function App({ family }: { family: Family }) {
   const [chartFocus, setChartFocus] = useState<ChartFocus>({});
   const branch = family.branches.find((item) => item.id === branchId)!;
   const count = Object.keys(family.people).length;
+
+  useEffect(() => {
+    const urls = printPdfUrls.current;
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.length = 0;
+    };
+  }, []);
 
   function chooseBranch(id: string) {
     setBranchId(id);
@@ -111,11 +123,19 @@ export function App({ family }: { family: Family }) {
   }
 
   function printFamily(selection: PrintSelection) {
-    // Commit the selected sheet before opening the browser's print dialog.
+    // Commit and size the selected sheet before printing or exporting it.
     flushSync(() => {
       setPrintSelection(selection);
-      setOverlay(null);
+      if (!opensPrintPdf) setOverlay(null);
     });
+
+    if (opensPrintPdf) {
+      if (!printSheet.current) throw new Error('Print sheet is unavailable');
+      const url = URL.createObjectURL(createPrintPdf(printSheet.current));
+      printPdfUrls.current.push(url);
+      return url;
+    }
+
     window.print();
   }
 
@@ -212,7 +232,8 @@ export function App({ family }: { family: Family }) {
       )}
       {overlay?.type === 'print' && (
         <Dialog titleId="print-tree-title" onClose={() => setOverlay(null)}>
-          <PrintOptions branches={family.branches} generationCount={generationCount} selection={printSelection} onPrint={printFamily} />
+          <PrintOptions branches={family.branches} generationCount={generationCount} selection={printSelection}
+            opensPdf={opensPrintPdf} onPrint={printFamily} />
         </Dialog>
       )}
       {overlay?.type === 'birthdays' && (
@@ -227,7 +248,7 @@ export function App({ family }: { family: Family }) {
             personId={overlay.personId} onClose={() => setOverlay(null)} />
         </Dialog>
       )}
-      <PrintableDocument family={family} selection={printSelection} />
+      <PrintableDocument family={family} selection={printSelection} sheet={printSheet} />
     </>
   );
 }
