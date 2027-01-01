@@ -4,14 +4,13 @@ import { personName, type Family } from './family';
 import { PersonPicker } from './PersonPicker';
 import { findRelationship, stepLabel, type RelationshipPath } from './relationships';
 
-export function RelationshipFinder({ family, start, end, onLocate }: {
+export function RelationshipFinder({ family, start, onLocate }: {
   family: Family;
   start?: string;
-  end?: string;
   onLocate: (path: RelationshipPath) => void;
 }) {
   const [first, setFirst] = useState<string | null>(start ?? null);
-  const [second, setSecond] = useState<string | null>(end ?? null);
+  const [second, setSecond] = useState<string | null>(null);
   const path = useMemo(() => first && second ? findRelationship(family, first, second) : null, [family, first, second]);
 
   return (

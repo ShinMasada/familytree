@@ -249,9 +249,6 @@ svg { flex: none; }
 .family-tools svg { color: var(--red); }
 
 .family-feature { padding-top: 18px; }
-.self-note { margin-block: 10px 15px; color: var(--quiet); font-size: 13px; }
-.self-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.self-actions button:disabled { cursor: default; }
 .family-feature h2 { padding-right: 31px; font: 700 27px/1.25 var(--serif); }
 .relationship-pickers { display: grid; gap: 13px; margin-block: 20px 17px; }
 .person-picker { min-width: 0; }

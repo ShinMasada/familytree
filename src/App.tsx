@@ -1,24 +1,21 @@
 import { lazy, Suspense, useCallback, useMemo, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { CalendarDays, ChevronDown, ChevronRight, GitBranch, ListTree, Network, Printer, Search, UserRound, X } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronRight, GitBranch, ListTree, Network, Printer, Search, X } from 'lucide-react';
 import { BirthdayCalendar } from './BirthdayCalendar';
 import { Ancestors, BranchView } from './BranchView';
 import { CorrectionAction, CorrectionForm, Dialog, Profile } from './Profile';
 import { PrintableDocument, PrintOptions, type PrintSelection } from './PrintTree';
 import { RelationshipFinder } from './RelationshipFinder';
-import { SelfView } from './SelfView';
 import { indexFamily, personName, personReading, searchPeople, type Branch, type ChartFocus, type Family } from './family';
 import { useSearchPanel } from './useSearchPanel';
 
 const Overview = lazy(() => import('./Overview'));
-const selfViewKey = 'familytree.self';
 type View = 'branches' | 'overview';
 type Overlay =
   | { type: 'profile'; personId: string }
   | { type: 'correction'; personId: string | null }
-  | { type: 'relationship'; start?: string; end?: string }
+  | { type: 'relationship'; start?: string }
   | { type: 'birthdays' }
-  | { type: 'self' }
   | { type: 'print' };
 
 function FamilySearch({ family, branchByPerson, onSelect }: {
@@ -76,32 +73,20 @@ function FamilySearch({ family, branchByPerson, onSelect }: {
 
 export function App({ family }: { family: Family }) {
   const { branchByPerson, branchSizes, generations, generationCount } = useMemo(() => indexFamily(family), [family]);
-  const [selfId, setSelfId] = useState<string | null>(() => {
-    try {
-      const id = localStorage.getItem(selfViewKey);
-      return id && Object.hasOwn(family.people, id) ? id : null;
-    } catch {
-      return null;
-    }
-  });
-  const selfBranch = selfId ? branchByPerson.get(selfId) : undefined;
-  const [branchId, setBranchId] = useState(selfBranch?.id ?? family.branches[0].id);
+  const [branchId, setBranchId] = useState(family.branches[0].id);
   const [view, setView] = useState<View>('overview');
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [printSelection, setPrintSelection] = useState<PrintSelection>(() => ({
     kind: 'tree',
-    orientation: 'landscape',
+    writing: 'vertical',
     branchIds: family.branches.map(({ id }) => id),
-    through: generationCount,
+    from: 1,
+    through: Math.min(generationCount, 4),
     includeBirthdays: false,
   }));
-  const [chartFocus, setChartFocus] = useState<ChartFocus>(() => {
-    if (selfBranch) return { branchId: selfBranch.id };
-    return selfId ? { personId: selfId } : {};
-  });
+  const [chartFocus, setChartFocus] = useState<ChartFocus>({});
   const branch = family.branches.find((item) => item.id === branchId)!;
   const count = Object.keys(family.people).length;
-  const selfRelationship = selfId && overlay?.type === 'profile' && selfId !== overlay.personId ? selfId : undefined;
 
   function chooseBranch(id: string) {
     setBranchId(id);
@@ -134,30 +119,6 @@ export function App({ family }: { family: Family }) {
     window.print();
   }
 
-  function chooseSelf(id: string | null) {
-    setSelfId(id);
-    try {
-      if (id) localStorage.setItem(selfViewKey, id);
-      else localStorage.removeItem(selfViewKey);
-    } catch {
-      // The selection still works for this visit when browser storage is unavailable.
-    }
-
-    if (!id) {
-      setOverlay(null);
-      return;
-    }
-
-    const home = branchByPerson.get(id);
-    if (home) {
-      setBranchId(home.id);
-      setView('branches');
-      goToTree();
-    } else {
-      showChart({ personId: id });
-    }
-  }
-
   return (
     <>
       <header className="site-header">
@@ -180,14 +141,11 @@ export function App({ family }: { family: Family }) {
 
         <Ancestors family={family} onSelect={openPerson} />
         <div className="family-tools" role="group" aria-label="家族の記録を調べる">
-          <button type="button" className="button button-outline" onClick={() => setOverlay({ type: 'relationship', start: selfId ?? undefined })}>
+          <button type="button" className="button button-outline" onClick={() => setOverlay({ type: 'relationship' })}>
             <GitBranch size={17} /> 続柄を調べる
           </button>
           <button type="button" className="button button-outline" onClick={() => setOverlay({ type: 'birthdays' })}>
             <CalendarDays size={17} /> 誕生日カレンダー
-          </button>
-          <button type="button" className="button button-outline self-tool" onClick={() => setOverlay({ type: 'self' })}>
-            <UserRound size={17} /> 自分から見る
           </button>
           <button type="button" className="button button-outline" onClick={() => setOverlay({ type: 'print' })}>
             <Printer size={17} /> 印刷
@@ -243,21 +201,13 @@ export function App({ family }: { family: Family }) {
           <Profile family={family} personId={overlay.personId} generation={generations.get(overlay.personId)}
             onSelect={openPerson}
             onLocate={() => showChart({ personId: overlay.personId, branchId: branchByPerson.get(overlay.personId)?.id })}
-            relateToSelf={Boolean(selfRelationship)}
-            onRelate={() => setOverlay(selfRelationship
-              ? { type: 'relationship', start: selfRelationship, end: overlay.personId }
-              : { type: 'relationship', start: overlay.personId })}
+            onRelate={() => setOverlay({ type: 'relationship', start: overlay.personId })}
             onCorrect={() => setOverlay({ type: 'correction', personId: overlay.personId })} />
         </Dialog>
       )}
       {overlay?.type === 'relationship' && (
         <Dialog titleId="relationship-title" onClose={() => setOverlay(null)}>
-          <RelationshipFinder family={family} start={overlay.start} end={overlay.end} onLocate={(relationship) => showChart({ relationship })} />
-        </Dialog>
-      )}
-      {overlay?.type === 'self' && (
-        <Dialog titleId="self-view-title" onClose={() => setOverlay(null)}>
-          <SelfView people={family.people} current={selfId} onSave={chooseSelf} />
+          <RelationshipFinder family={family} start={overlay.start} onLocate={(relationship) => showChart({ relationship })} />
         </Dialog>
       )}
       {overlay?.type === 'print' && (

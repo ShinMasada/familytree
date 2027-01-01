@@ -1,5 +1,6 @@
 .print-options form { display: grid; gap: 13px; margin-top: 18px; }
 .print-fields { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 9px; }
+.print-fields > label:only-child { grid-column: 1 / -1; }
 
 .print-fields > label, .print-generation { display: grid; gap: 5px; min-width: 0; font-size: 13px; font-weight: 700; }
 .print-options select {
@@ -78,8 +79,23 @@
 .print-person small { color: #384844; font-size: 7pt; line-height: 10px; font-variant-numeric: tabular-nums; }
 .print-person .print-reading { font-size: 6.5pt; line-height: 9px; }
 
-.print-months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px 21px; }
-.print-document[data-orientation="landscape"] .print-months { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.print-diagram-top-down .print-column-title { padding: 0; border: 0; text-align: left; }
+.print-founder-card { color: #fff; border-color: #314743; background: #314743; }
+.print-founder-card small { color: #eff5f1; }
+.print-vertical-card { padding: 6px 0; }
+.print-vertical-name { display: flex; flex: 1; flex-direction: row-reverse; align-items: flex-start; justify-content: center; padding-top: 8px; }
+.print-vertical-name > * { writing-mode: vertical-rl; text-orientation: upright; }
+.print-vertical-name strong { font-size: 13px; line-height: 14px; }
+.print-vertical-name .print-reading { font-size: 7.5px; line-height: 8px; }
+.print-vertical-card :is(.print-birth-date, .print-death-date) {
+  display: grid;
+  justify-items: center;
+  font-size: 8.5px;
+  line-height: 10px;
+}
+.print-vertical-card .print-death-date { margin-top: 3px; }
+
+.print-months { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px 21px; }
 .print-month h2 { padding-bottom: 3px; margin-bottom: 5px; border-bottom: .5pt solid #adb9b3; font-size: 13pt; }
 .print-month ul { list-style: none; margin: 0; padding: 0; }
 .print-month li {

@@ -51,14 +51,13 @@ function formatProfileDate([month, day, year]: NonNullable<Person['birthday']>) 
   return `${year === undefined ? '' : `${year}年`}${month}月${day}日`;
 }
 
-export function Profile({ family, personId, generation, onSelect, onLocate, onRelate, relateToSelf, onCorrect }: {
+export function Profile({ family, personId, generation, onSelect, onLocate, onRelate, onCorrect }: {
   family: Family;
   personId: string;
   generation?: number;
   onSelect: (id: string) => void;
   onLocate: () => void;
   onRelate: () => void;
-  relateToSelf: boolean;
   onCorrect: () => void;
 }) {
   const person = family.people[personId];
@@ -136,7 +135,7 @@ export function Profile({ family, personId, generation, onSelect, onLocate, onRe
       })}
       <div className="profile-actions">
         <button type="button" className="button button-primary" onClick={onLocate}>全体図で見る <ArrowUpRight size={17} /></button>
-        <button type="button" className="button button-outline" onClick={onRelate}><GitBranch size={16} /> {relateToSelf ? '自分との続柄' : '続柄を調べる'}</button>
+        <button type="button" className="button button-outline" onClick={onRelate}><GitBranch size={16} /> 続柄を調べる</button>
         <CorrectionAction onOpen={onCorrect} />
       </div>
     </>

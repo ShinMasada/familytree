@@ -2,10 +2,16 @@ import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Printer } from 'lucide-react';
 import { birthdayDates } from './birthdays';
 import { personName, personReading, type Branch, type Family, type Person } from './family';
-import { layoutPrintTree, type PaperOrientation, type TreePrintSettings } from './printLayout';
+import { layoutPrintTree, type TreeWriting, type TreePrintSettings } from './printLayout';
 import './print.css';
 
 export type PrintSelection = TreePrintSettings & { kind: 'tree' | 'birthdays' };
+
+const generationRanges = [[1, 4], [1, 3], [1, 2], [2, 4]] as const;
+
+function generationLabel(from: number, through: number) {
+  return from === through ? `第${from}世代` : `第${from}〜第${through}世代`;
+}
 
 export function PrintOptions({ branches, generationCount, selection, onPrint }: {
   branches: Branch[];
@@ -14,8 +20,9 @@ export function PrintOptions({ branches, generationCount, selection, onPrint }: 
   onPrint: (selection: PrintSelection) => void;
 }) {
   const [draft, setDraft] = useState(selection);
-  const { kind, orientation, through, branchIds, includeBirthdays } = draft;
+  const { kind, writing, from, through, branchIds, includeBirthdays } = draft;
   const allSelected = branchIds.length === branches.length;
+  const availableRanges = generationRanges.filter(([, end]) => end <= generationCount);
 
   return (
     <section className="family-feature print-options">
@@ -29,23 +36,26 @@ export function PrintOptions({ branches, generationCount, selection, onPrint }: 
               <option value="birthdays">誕生日一覧（全員）</option>
             </select>
           </label>
-          <label>
-            用紙の向き
-            <select value={orientation} onChange={(event) => setDraft({ ...draft, orientation: event.target.value as PaperOrientation })}>
-              <option value="landscape">横向き</option>
-              <option value="portrait">縦向き</option>
-            </select>
-          </label>
+          {kind === 'tree' && (
+            <label>
+              名前の書き方
+              <select value={writing} onChange={(event) => setDraft({ ...draft, writing: event.target.value as TreeWriting })}>
+                <option value="vertical">縦書き</option>
+                <option value="horizontal">横書き</option>
+              </select>
+            </label>
+          )}
         </div>
         {kind === 'tree' && (
           <>
             <label className="print-generation">
               印刷する世代
-              <select value={through} onChange={(event) => setDraft({ ...draft, through: Number(event.target.value) })}>
-                {Array.from({ length: generationCount }, (_, index) => index + 1).map((generation) => (
-                  <option key={generation} value={generation}>
-                    {generation === 1 ? '第1世代のみ' : `第1〜第${generation}世代`}
-                  </option>
+              <select value={`${from}-${through}`} onChange={(event) => {
+                const [start, end] = event.target.value.split('-').map(Number);
+                setDraft({ ...draft, from: start, through: end });
+              }}>
+                {(availableRanges.length ? availableRanges : [[1, generationCount]]).map(([start, end]) => (
+                  <option key={`${start}-${end}`} value={`${start}-${end}`}>{generationLabel(start, end)}</option>
                 ))}
               </select>
             </label>
@@ -78,7 +88,7 @@ export function PrintOptions({ branches, generationCount, selection, onPrint }: 
           </>
         )}
         <div className="print-actions">
-          <span>A4・1枚</span>
+          <span>A4 横向き・1枚</span>
           <button type="submit" className="button button-primary" disabled={kind === 'tree' && through > 1 && branchIds.length === 0}>
             <Printer size={17} /> 印刷・PDF保存
           </button>
@@ -92,30 +102,53 @@ function formatDate([month, day, year]: NonNullable<Person['birthday']>) {
   return year === undefined ? `${month}/${day}` : `${year}/${month}/${day}`;
 }
 
+function PrintDate({ date, vertical, death }: { date: NonNullable<Person['birthday']>; vertical?: boolean; death?: boolean }) {
+  const [month, day, year] = date;
+  return (
+    <small className={death ? 'print-death-date' : 'print-birth-date'}>
+      {vertical ? (
+        <>
+          {death && <span>命日</span>}
+          {year !== undefined && <span>{year}</span>}
+          <span>{month}/{day}</span>
+        </>
+      ) : `${death ? '命日 ' : ''}${formatDate(date)}`}
+    </small>
+  );
+}
+
 function PrintChart({ family, chart, includeBirthdays }: {
   family: Family;
   chart: ReturnType<typeof layoutPrintTree>;
   includeBirthdays: boolean;
 }) {
-  const { width, height, columns, cards, paths, cardWidth } = chart;
+  const { width, height, generations, cards, paths, topDown } = chart;
   return (
-    <div className="print-diagram" style={{ width, height }}>
-      {columns.map(({ x, width: columnWidth }, index) => (
-        <div key={index} className="print-column-title" style={{ left: x, width: columnWidth }}>第{index + 1}世代</div>
+    <div className={topDown ? 'print-diagram print-diagram-top-down' : 'print-diagram'} style={{ width, height }}>
+      {generations.map(({ generation, x, y, width: labelWidth }) => (
+        <div key={generation} className="print-column-title" style={{ left: x, top: y, width: labelWidth }}>第{generation}世代</div>
       ))}
       <svg className="print-connectors" width={width} height={height} aria-hidden="true">
         {paths.map((path, index) => <path key={index} d={path} />)}
       </svg>
-      {cards.map(({ personId, x, y, height: cardHeight, partner }) => {
+      {cards.map(({ personId, x, y, width: cardWidth, height: cardHeight, partner, vertical }) => {
         const person = family.people[personId];
         const reading = personReading(person).replace(/\s/g, '');
-        return (
-          <div className={partner ? 'print-person print-partner' : 'print-person'} data-person-id={personId}
-            key={`${personId}-${x}-${y}`} style={{ left: x, top: y, width: cardWidth, height: cardHeight }}>
+        const name = personName(person);
+        const label = (
+          <>
             {reading && <small className="print-reading">{reading}</small>}
-            <strong>{personName(person)}</strong>
-            {includeBirthdays && person.birthday && <small className="print-birth-date">{formatDate(person.birthday)}</small>}
-            {includeBirthdays && person.deathDate && <small className="print-death-date">命日 {formatDate(person.deathDate)}</small>}
+            <strong>{vertical ? name.replace(/\s/g, '') : name}</strong>
+          </>
+        );
+        const classes = ['print-person', partner && 'print-partner', vertical && 'print-vertical-card',
+          topDown && !vertical && 'print-founder-card'].filter(Boolean).join(' ');
+        return (
+          <div className={classes} data-person-id={personId}
+            key={`${personId}-${x}-${y}`} style={{ left: x, top: y, width: cardWidth, height: cardHeight }}>
+            {vertical ? <div className="print-vertical-name">{label}</div> : label}
+            {includeBirthdays && person.birthday && <PrintDate date={person.birthday} vertical={vertical} />}
+            {includeBirthdays && person.deathDate && <PrintDate date={person.deathDate} vertical={vertical} death />}
           </div>
         );
       })}
@@ -155,13 +188,14 @@ function BirthdayList({ family }: { family: Family }) {
   );
 }
 
+const paperWidth = 297;
+const paperHeight = 210;
 const pageMargin = 7;
 
 export const PrintableDocument = memo(function PrintableDocument({ family, selection }: { family: Family; selection: PrintSelection }) {
   const sheet = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  const { kind, orientation, includeBirthdays } = selection;
-  const [paperWidth, paperHeight] = orientation === 'landscape' ? [297, 210] : [210, 297];
+  const { kind, includeBirthdays } = selection;
   const chart = useMemo(() => kind === 'tree' ? layoutPrintTree(family, selection) : undefined, [family, kind, selection]);
 
   useLayoutEffect(() => {
@@ -181,14 +215,14 @@ export const PrintableDocument = memo(function PrintableDocument({ family, selec
 
   const count = chart ? new Set(chart.cards.map(({ personId }) => personId)).size : Object.keys(family.people).length;
   return (
-    <div className="print-document" data-orientation={orientation}>
-      <style media="print">{`@page { size: A4 ${orientation}; margin: ${pageMargin}mm; }`}</style>
+    <div className="print-document">
+      <style media="print">{`@page { size: A4 landscape; margin: ${pageMargin}mm; }`}</style>
       <article className="print-sheet" ref={sheet}
         style={{ width: `${paperWidth - pageMargin * 2}mm`, height: `${paperHeight - pageMargin * 2 - 0.5}mm` }}>
         <div className="print-sheet-content" ref={content} style={chart ? { minWidth: chart.width } : undefined}>
           <header className="print-heading">
             <h1>{chart ? '中山家家系図' : '中山家 誕生日一覧'}</h1>
-            <p>{chart && <span>{chart.columns.length}世代</span>}{count}人</p>
+            <p>{chart && <span>{generationLabel(selection.from, selection.from + chart.generations.length - 1)}</span>}{count}人</p>
           </header>
           {chart ? <PrintChart family={family} chart={chart} includeBirthdays={includeBirthdays} /> : <BirthdayList family={family} />}
         </div>
