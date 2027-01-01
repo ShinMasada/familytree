@@ -297,7 +297,7 @@
     },
     "atsushi": {
       "surname": "中山",
-      "givenName": "淳之",
+      "givenName": "敦之",
       "surnameReading": "なかやま",
       "givenReading": "あつし",
       "gender": {
@@ -327,7 +327,7 @@
       "surname": "中山",
       "givenName": "優月",
       "surnameReading": "なかやま",
-      "givenReading": "ゆずき",
+      "givenReading": "ゆづ",
       "gender": {
         "label": "女性"
       },
@@ -1274,8 +1274,8 @@
       "ryoji"
     ],
     "yoshiyuki-nao": [
-      "toma",
-      "shuma"
+      "shuma",
+      "toma"
     ],
     "miyoko-yutaka": [
       "koji",
