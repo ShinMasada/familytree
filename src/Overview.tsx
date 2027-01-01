@@ -3,7 +3,7 @@ import {
   BaseEdge, getNodesBounds, getSmoothStepPath, getViewportForBounds, Handle, Position, ReactFlow, ReactFlowProvider, useReactFlow,
   type Edge, type EdgeProps, type Node, type NodeProps,
 } from '@xyflow/react';
-import { ChevronDown, ChevronRight, Maximize, Minus, Plus, RotateCcw, ScanLine, X } from 'lucide-react';
+import { ChevronDown, ChevronRight, Maximize, Minimize, Minus, Plus, ScanLine, X } from 'lucide-react';
 import { Partnership } from './BranchView';
 import { getLineage, personName, type ChartFocus, type Family, type Lineage, type Union } from './family';
 import { PersonButton } from './Profile';
@@ -245,7 +245,7 @@ function Diagram({ family, branchId, focus, onFocusChange, onSelect }: OverviewP
   }, [focus, family.branches, ancestorsByPerson, expandable]);
 
   const [expanded, setExpanded] = useState(() => new Set(expandable));
-  const [previousLayout, setPreviousLayout] = useState<Set<string> | null>(null);
+  const showingTwoGenerations = expanded.size === 1 && expanded.has(family.root);
   const flow = useReactFlow<ChartNode, Edge>();
 
   useEffect(() => {
@@ -296,18 +296,12 @@ function Diagram({ family, branchId, focus, onFocusChange, onSelect }: OverviewP
       <div className="chart-toolbar">
         <div><h3>全体図</h3><p>左から世代順</p></div>
         <button type="button" className="button button-outline" onClick={() => {
-          if (previousLayout) {
-            setExpanded(previousLayout);
-            setPreviousLayout(null);
-          } else {
-            setPreviousLayout(expanded);
-            setExpanded(expandable);
-          }
+          setExpanded(showingTwoGenerations ? expandable : new Set([family.root]));
           onFocusChange({});
         }}>
-          {previousLayout
-            ? <><RotateCcw size={16} /> 元の表示に戻す</>
-            : <><Maximize size={16} /> 全体を表示</>}
+          {showingTwoGenerations
+            ? <><Maximize size={16} /> 全体を表示</>
+            : <><Minimize size={16} /> 第2世代まで表示</>}
         </button>
       </div>
       {focus.relationship && (
