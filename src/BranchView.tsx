@@ -1,5 +1,5 @@
 import { Link2 } from 'lucide-react';
-import { getLineage, partnershipLabel, type Branch, type Family, type Lineage } from './family';
+import { getLineage, partnershipLabel, personName, type Branch, type Family, type Lineage } from './family';
 import { PersonButton } from './Profile';
 
 type TreeProps = { family: Family; onSelect: (id: string) => void };
@@ -42,22 +42,25 @@ function BranchLineage({ family, lineage, generation, onSelect }: TreeProps & { 
   return (
     <div className="lineage">
       <div className="household-list">
-        {lineage.households.map(({ union, children }) => {
+        {lineage.households.map(({ union, children }, index) => {
           const partnerId = union.people[1];
+          const showParent = index === 0 || Boolean(partnerId);
           return (
             <div className="household" key={union.id}>
-              <div className={partnerId ? 'couple' : undefined}>
-                <PersonButton person={person} onClick={() => onSelect(lineage.personId)} />
-                {partnerId && (
-                  <>
-                    <Partnership status={union.status} />
-                    <PersonButton person={family.people[partnerId]} onClick={() => onSelect(partnerId)} />
-                  </>
-                )}
-              </div>
+              {showParent && (
+                <div className={partnerId ? 'couple' : undefined}>
+                  <PersonButton person={person} onClick={() => onSelect(lineage.personId)} />
+                  {partnerId && (
+                    <>
+                      <Partnership status={union.status} />
+                      <PersonButton person={family.people[partnerId]} onClick={() => onSelect(partnerId)} />
+                    </>
+                  )}
+                </div>
+              )}
               {children.length > 0 && (
                 <div className="descendants">
-                  <h3>第{generation + 1}世代 <span>子ども</span></h3>
+                  <h3>第{generation + 1}世代 <span>{showParent ? '子ども' : `${personName(person)}の子ども`}</span></h3>
                   <ul className="child-list">
                     {children.map((child) => (
                       <li key={child.personId}>

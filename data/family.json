@@ -7,7 +7,17 @@
       "givenReading": "まさよし",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        3,
+        16,
+        1924
+      ],
+      "deathDate": [
+        12,
+        24,
+        2022
+      ]
     },
     "hatsue": {
       "surname": "中山",
@@ -16,7 +26,17 @@
       "givenReading": "はつえ",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        7,
+        11,
+        1923
+      ],
+      "deathDate": [
+        1,
+        6,
+        2005
+      ]
     },
     "nobue": {
       "surname": "中山",
@@ -39,7 +59,17 @@
       "givenReading": "かおる",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        6,
+        17,
+        1944
+      ],
+      "deathDate": [
+        12,
+        7,
+        2023
+      ]
     },
     "eri": {
       "surname": "芦田",
@@ -48,7 +78,12 @@
       "givenReading": "えり",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        2,
+        20,
+        1973
+      ]
     },
     "takashi": {
       "surname": "芦田",
@@ -57,7 +92,12 @@
       "givenReading": "たかし",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        6,
+        9,
+        1973
+      ]
     },
     "sumie": {
       "surname": "芦田",
@@ -66,7 +106,12 @@
       "givenReading": "すみえ",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        6,
+        4,
+        2004
+      ]
     },
     "ayane": {
       "surname": "芦田",
@@ -75,25 +120,40 @@
       "givenReading": "あやね",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        2,
+        16,
+        2008
+      ]
     },
     "ashida-child-3": {
       "surname": "芦田",
-      "givenName": null,
+      "givenName": "紘埜",
       "surnameReading": "あしだ",
-      "givenReading": null,
+      "givenReading": "ひろの",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        12,
+        9,
+        2010
+      ]
     },
     "ashida-child-4": {
       "surname": "芦田",
-      "givenName": null,
+      "givenName": "結奏",
       "surnameReading": "あしだ",
-      "givenReading": null,
+      "givenReading": "ゆうか",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        12,
+        9,
+        2012
+      ]
     },
     "chikako": {
       "surname": "上原",
@@ -102,7 +162,12 @@
       "givenReading": "ちかこ",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        10,
+        18,
+        1974
+      ]
     },
     "yasushi": {
       "surname": "上原",
@@ -111,25 +176,40 @@
       "givenReading": "やすし",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        3,
+        20,
+        1967
+      ]
     },
     "akie": {
       "surname": "上原",
-      "givenName": null,
+      "givenName": "聡恵",
       "surnameReading": "うえはら",
       "givenReading": "あきえ",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        6,
+        18,
+        2006
+      ]
     },
     "yusuke": {
       "surname": "上原",
-      "givenName": null,
+      "givenName": "悠輔",
       "surnameReading": "うえはら",
       "givenReading": "ゆうすけ",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        5,
+        6,
+        2009
+      ]
     },
     "takahiro": {
       "surname": "中山",
@@ -138,61 +218,82 @@
       "givenReading": "たかひろ",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        7,
+        5,
+        1976
+      ]
     },
     "mizuki": {
       "surname": "中山",
-      "givenName": null,
+      "givenName": "瑞紀",
       "surnameReading": "なかやま",
       "givenReading": "みずき",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        11,
+        24,
+        1991
+      ]
     },
     "renon": {
       "surname": "中山",
-      "givenName": null,
+      "givenName": "怜音",
       "surnameReading": "なかやま",
       "givenReading": "れのん",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        4,
+        16,
+        2015
+      ]
     },
     "hayato": {
       "surname": "中山",
-      "givenName": null,
+      "givenName": "颯人",
       "surnameReading": "なかやま",
       "givenReading": "はやと",
       "gender": {
         "label": "男性"
-      }
-    },
-    "kazumi": {
-      "surname": null,
-      "givenName": "和美",
-      "surnameReading": null,
-      "givenReading": "かずみ",
-      "gender": {
-        "label": "女性"
-      }
+      },
+      "birthday": [
+        12,
+        24,
+        2018
+      ]
     },
     "saki": {
-      "surname": null,
+      "surname": "中山",
       "givenName": "紗希",
-      "surnameReading": null,
+      "surnameReading": "なかやま",
       "givenReading": "さき",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        6,
+        20,
+        2000
+      ]
     },
     "yuna": {
-      "surname": null,
+      "surname": "中山",
       "givenName": "裕梨",
-      "surnameReading": null,
+      "surnameReading": "なかやま",
       "givenReading": "ゆうな",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        9,
+        20,
+        2006
+      ]
     },
     "atsushi": {
       "surname": "中山",
@@ -201,7 +302,12 @@
       "givenReading": "あつし",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        8,
+        8,
+        1978
+      ]
     },
     "maya": {
       "surname": "中山",
@@ -210,7 +316,12 @@
       "givenReading": "まや",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        1,
+        8,
+        1977
+      ]
     },
     "yuzuki": {
       "surname": "中山",
@@ -219,16 +330,26 @@
       "givenReading": "ゆずき",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        9,
+        25,
+        2006
+      ]
     },
     "ryoji": {
       "surname": "中山",
-      "givenName": null,
+      "givenName": "稜士",
       "surnameReading": "なかやま",
       "givenReading": "りょうじ",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        4,
+        13,
+        2008
+      ]
     },
     "yoshiyuki": {
       "surname": "西村",
@@ -237,7 +358,12 @@
       "givenReading": "よしゆき",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        8,
+        21,
+        1980
+      ]
     },
     "nao": {
       "surname": "西村",
@@ -246,25 +372,40 @@
       "givenReading": "なお",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        12,
+        8,
+        1979
+      ]
     },
     "toma": {
       "surname": "西村",
-      "givenName": null,
+      "givenName": "到真",
       "surnameReading": "にしむら",
       "givenReading": "とうま",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        7,
+        3,
+        2012
+      ]
     },
     "shuma": {
       "surname": "西村",
-      "givenName": null,
+      "givenName": "周真",
       "surnameReading": "にしむら",
       "givenReading": "しゅうま",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        6,
+        13,
+        2009
+      ]
     },
     "miyoko": {
       "surname": "黒田",
@@ -481,10 +622,14 @@
       "givenName": "光男",
       "surnameReading": "にしだ",
       "givenReading": "みつお",
-      "uncertainReading": true,
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        8,
+        18,
+        1948
+      ]
     },
     "kyu": {
       "surname": "西田",
@@ -493,34 +638,54 @@
       "givenReading": "きゅう",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        2,
+        2,
+        1989
+      ]
     },
     "nishida-partner": {
       "surname": "西田",
-      "givenName": null,
+      "givenName": "香保理",
       "surnameReading": "にしだ",
-      "givenReading": null,
+      "givenReading": "かほり",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        5,
+        17,
+        1990
+      ]
     },
     "nishida-child-1": {
       "surname": "西田",
-      "givenName": null,
+      "givenName": "匡吾",
       "surnameReading": "にしだ",
-      "givenReading": null,
+      "givenReading": "きょうご",
       "gender": {
         "label": "男性"
-      }
+      },
+      "birthday": [
+        11,
+        27,
+        2022
+      ]
     },
     "nishida-child-2": {
       "surname": "西田",
-      "givenName": null,
+      "givenName": "恵茉",
       "surnameReading": "にしだ",
-      "givenReading": null,
+      "givenReading": "えま",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        4,
+        26,
+        2021
+      ]
     },
     "yasuko": {
       "surname": "芝田",
@@ -665,7 +830,8 @@
       "givenReading": "みのり",
       "birthday": [
         9,
-        1
+        1,
+        2012
       ],
       "gender": {
         "label": "女性"
@@ -678,7 +844,8 @@
       "givenReading": "はる",
       "birthday": [
         7,
-        2
+        2,
+        2018
       ],
       "gender": {
         "label": "女性"
@@ -691,7 +858,8 @@
       "givenReading": "かいり",
       "birthday": [
         10,
-        9
+        9,
+        2022
       ],
       "gender": {
         "label": "男性"
@@ -830,7 +998,17 @@
       "givenReading": "かずこ",
       "gender": {
         "label": "女性"
-      }
+      },
+      "birthday": [
+        12,
+        30,
+        1961
+      ],
+      "deathDate": [
+        1,
+        2,
+        1962
+      ]
     },
     "sumiko": {
       "surname": "正田",
@@ -964,12 +1142,10 @@
       "status": "remarried"
     },
     {
-      "id": "takahiro-kazumi",
+      "id": "takahiro-children",
       "people": [
-        "takahiro",
-        "kazumi"
-      ],
-      "status": "divorced"
+        "takahiro"
+      ]
     },
     {
       "id": "atsushi-maya",
@@ -1090,7 +1266,7 @@
       "renon",
       "hayato"
     ],
-    "takahiro-kazumi": [
+    "takahiro-children": [
       "saki",
       "yuna"
     ],
@@ -1123,8 +1299,8 @@
       "kyu"
     ],
     "kyu-partner": [
-      "nishida-child-1",
-      "nishida-child-2"
+      "nishida-child-2",
+      "nishida-child-1"
     ],
     "yasuko-masaharu": [
       "namiko",

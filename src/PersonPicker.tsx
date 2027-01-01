@@ -66,7 +66,7 @@ export function PersonPicker({ people, label, selected, omit, onSelect }: {
               {matches.map(([id, person]) => (
                 <li key={id}><button type="button" data-search-result={id} onClick={(event) => choose(id, event.detail === 0)}>
                   <strong>{personName(person)}</strong>
-                  <small>{personReading(person)}{person.uncertainReading ? '？' : ''}</small>
+                  <small>{personReading(person)}</small>
                 </button></li>
               ))}
             </ul>

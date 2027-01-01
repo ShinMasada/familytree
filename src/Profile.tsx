@@ -17,7 +17,7 @@ export function PersonButton({ person, onClick, highlight }: {
     <button className="person-button nodrag" type="button" data-highlight={highlight} onClick={onClick}>
       <span className="person-label">
         <span className="person-name">{personName(person)}</span>
-        {personReading(person) && <span className="person-reading">{personReading(person)}{person.uncertainReading && '？'}</span>}
+        {personReading(person) && <span className="person-reading">{personReading(person)}</span>}
       </span>
     </button>
   );
@@ -85,7 +85,7 @@ export function Profile({ family, personId, generation, onSelect, onLocate, onRe
       <div className="profile-heading">
         <PersonMark person={person} />
         {generation && <p className="profile-generation">第{generation}世代</p>}<h2 id="profile-title">{personName(person)}</h2>
-        <div className="profile-reading">{personReading(person)}{person.uncertainReading && '？'}</div>
+        <div className="profile-reading">{personReading(person)}</div>
       </div>
       <dl className="profile-facts">
         <div>

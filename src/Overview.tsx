@@ -45,14 +45,16 @@ function Household({ data }: NodeProps<HouseholdNode>) {
       {lineage.households.length === 0 && nameButton(lineage.personId)}
       {lineage.households.map(({ union, children }, index) => {
         const partnerId = union.people[1];
+        const showParent = index === 0 || Boolean(partnerId);
         return (
-          <div className={partnerId ? 'chart-couple couple' : undefined} key={union.id}
+          <div className={partnerId ? 'chart-household-row chart-couple couple' : 'chart-household-row'} key={union.id}
             data-route-partnership={highlight?.unions.has(union.id) || undefined}>
-            {nameButton(lineage.personId)}
+            {showParent ? nameButton(lineage.personId) : (
+              <span className="chart-child-group">{personName(family.people[lineage.personId])}の子ども</span>
+            )}
             {partnerId && <><Partnership status={union.status} />{nameButton(partnerId)}</>}
             {children.length > 0 && (
-              <Handle id={union.id} type="source" position={Position.Right}
-                style={{ top: 28 + index * 52 }} isConnectable={false} />
+              <Handle id={union.id} type="source" position={Position.Right} isConnectable={false} />
             )}
           </div>
         );
@@ -120,7 +122,9 @@ function buildDiagram(family: Family, root: Lineage, expanded: Set<string>, togg
 
   function measure(unit: Lineage): Size {
     const canExpand = unit.households.some(({ children }) => children.length > 0);
-    const height = 4 + Math.max(1, unit.households.length) * 52 + (canExpand ? 34 : 0);
+    const rowsHeight = unit.households.reduce((height, { union }, index) =>
+      height + (index > 0 && !union.people[1] ? 28 : 52), 0);
+    const height = 4 + Math.max(52, rowsHeight) + (canExpand ? 34 : 0);
     const children = expanded.has(unit.personId) ? unit.households.flatMap(({ union, children: kids }) =>
       kids.map((child) => ({ union, child, size: measure(child) }))) : [];
     return { height, total: Math.max(height, children.reduce((sum, child) => sum + child.size.total + rowGap, -rowGap)), children };

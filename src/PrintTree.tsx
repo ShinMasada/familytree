@@ -60,7 +60,7 @@ function PrintName({ person, id }: { person: Person; id: string }) {
   return (
     <span className="print-person" data-person-id={id}>
       <strong>{personName(person)}</strong>
-      {reading && <small>{reading}{person.uncertainReading ? '？' : ''}</small>}
+      {reading && <small>{reading}</small>}
     </span>
   );
 }

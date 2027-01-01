@@ -121,6 +121,7 @@ svg { flex: none; }
 .relationship.divorced span, .relationship.remarried span { padding: 3px 4px; color: var(--red); background: var(--red-wash); font-size: 10px; font-weight: 700; white-space: nowrap; }
 .relationship.remarried span { background: #eae7d3; color: #545438; }
 .descendants { margin-top: 13px; padding-top: 10px; border-top: 1px solid var(--light-rule); }
+.household > .descendants:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .descendants h3 { width: max-content; margin: 0 0 8px; color: var(--red); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
 .descendants h3 span { color: var(--quiet); margin-left: 4px; font-weight: 400; }
 .child-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(244px, 100%), 1fr)); align-items: start; gap: 10px; list-style: none; margin: 0; padding: 0; }
@@ -144,7 +145,10 @@ svg { flex: none; }
 .chart-household .person-button { min-height: 46px; padding-inline: 6px; }
 .chart-household .person-name { font-size: 14px; }
 .chart-household .person-reading { font-size: 10px; }
+.chart-household-row { position: relative; }
 .chart-couple { gap: 4px; }
+.chart-child-group { display: flex; align-items: center; gap: 7px; min-height: 24px; padding-left: 6px; color: var(--quiet); font-size: 11px; font-weight: 700; }
+.chart-child-group::after { content: ''; flex: 1; border-top: 1px solid var(--rule); }
 .chart-branch-button { display: flex; align-items: center; justify-content: flex-start; gap: 4px; min-height: 32px; padding: 2px 6px; color: var(--red); background: transparent; border: 0; text-align: left; font-size: 11px; font-weight: 700; }
 .chart-branch-button:hover { background: var(--red-wash); }
 .chart-generation { padding: 8px 6px; border-top: 2px solid var(--red); color: var(--red); font: 700 18px/1.2 var(--serif); text-align: center; }
