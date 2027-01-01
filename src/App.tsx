@@ -1,10 +1,10 @@
 import { lazy, Suspense, useCallback, useMemo, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
-import { CalendarDays, ChevronDown, ChevronRight, GitBranch, ListTree, Network, Search, UserRound, X } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronRight, GitBranch, ListTree, Network, Printer, Search, UserRound, X } from 'lucide-react';
 import { BirthdayCalendar } from './BirthdayCalendar';
 import { Ancestors, BranchView } from './BranchView';
 import { CorrectionAction, CorrectionForm, Dialog, Profile } from './Profile';
-import { PrintableTree, PrintOptions, type PrintSelection } from './PrintTree';
+import { PrintableDocument, PrintOptions, type PrintSelection } from './PrintTree';
 import { RelationshipFinder } from './RelationshipFinder';
 import { SelfView } from './SelfView';
 import { indexFamily, personName, personReading, searchPeople, type Branch, type ChartFocus, type Family } from './family';
@@ -89,8 +89,11 @@ export function App({ family }: { family: Family }) {
   const [view, setView] = useState<View>('overview');
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [printSelection, setPrintSelection] = useState<PrintSelection>(() => ({
+    kind: 'tree',
+    orientation: 'landscape',
     branchIds: family.branches.map(({ id }) => id),
     through: generationCount,
+    includeBirthdays: false,
   }));
   const [chartFocus, setChartFocus] = useState<ChartFocus>(() => {
     if (selfBranch) return { branchId: selfBranch.id };
@@ -122,8 +125,8 @@ export function App({ family }: { family: Family }) {
     goToTree();
   }
 
-  function printTree(selection: PrintSelection) {
-    // Commit the selected pages before opening the native print dialog.
+  function printFamily(selection: PrintSelection) {
+    // Commit the selected sheet before opening the browser's print dialog.
     flushSync(() => {
       setPrintSelection(selection);
       setOverlay(null);
@@ -185,6 +188,9 @@ export function App({ family }: { family: Family }) {
           </button>
           <button type="button" className="button button-outline self-tool" onClick={() => setOverlay({ type: 'self' })}>
             <UserRound size={17} /> 自分から見る
+          </button>
+          <button type="button" className="button button-outline" onClick={() => setOverlay({ type: 'print' })}>
+            <Printer size={17} /> 印刷
           </button>
         </div>
 
@@ -256,7 +262,7 @@ export function App({ family }: { family: Family }) {
       )}
       {overlay?.type === 'print' && (
         <Dialog titleId="print-tree-title" onClose={() => setOverlay(null)}>
-          <PrintOptions branches={family.branches} generationCount={generationCount} selection={printSelection} onPrint={printTree} />
+          <PrintOptions branches={family.branches} generationCount={generationCount} selection={printSelection} onPrint={printFamily} />
         </Dialog>
       )}
       {overlay?.type === 'birthdays' && (
@@ -271,7 +277,7 @@ export function App({ family }: { family: Family }) {
             personId={overlay.personId} onClose={() => setOverlay(null)} />
         </Dialog>
       )}
-      <PrintableTree family={family} selection={printSelection} />
+      <PrintableDocument family={family} selection={printSelection} />
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  getNodesBounds, getViewportForBounds, Handle, Position, ReactFlow, ReactFlowProvider, useReactFlow,
-  type Edge, type Node, type NodeProps,
+  BaseEdge, getNodesBounds, getSmoothStepPath, getViewportForBounds, Handle, Position, ReactFlow, ReactFlowProvider, useReactFlow,
+  type Edge, type EdgeProps, type Node, type NodeProps,
 } from '@xyflow/react';
 import { ChevronDown, ChevronRight, Maximize, Minus, Plus, RotateCcw, ScanLine, X } from 'lucide-react';
 import { Partnership } from './BranchView';
@@ -13,6 +13,7 @@ import '@xyflow/react/dist/style.css';
 const nodeWidth = 263;
 const columnStep = 340;
 const rowGap = 16;
+const parentEdgeGap = 14;
 
 type Highlight = {
   people: Set<string>;
@@ -30,9 +31,17 @@ type HouseholdNode = Node<{
 }, 'household'>;
 type GenerationNode = Node<{ generation: number }, 'generation'>;
 type ChartNode = HouseholdNode | GenerationNode;
+type ParentEdge = Edge<{ householdRight: number }, 'parent'>;
+
+function hasParentCard(union: Union, index: number) {
+  return index === 0 || union.people.length === 2;
+}
 
 function Household({ data }: NodeProps<HouseholdNode>) {
   const { lineage, family, onSelect, childrenControl, highlight } = data;
+  const directChildGroups = childrenControl?.open
+    ? lineage.households.filter(({ union, children }, index) => !hasParentCard(union, index) && children.length > 0)
+    : [];
 
   function nameButton(id: string) {
     const emphasis = highlight?.endpoints.has(id) ? 'endpoint' : highlight?.people.has(id) ? 'path' : undefined;
@@ -44,14 +53,21 @@ function Household({ data }: NodeProps<HouseholdNode>) {
       <Handle type="target" position={Position.Left} isConnectable={false} />
       {lineage.households.length === 0 && nameButton(lineage.personId)}
       {lineage.households.map(({ union, children }, index) => {
+        if (!hasParentCard(union, index)) return null;
         const partnerId = union.people[1];
-        const showParent = index === 0 || Boolean(partnerId);
+        const hasDirectChildren = index === 0 && directChildGroups.length > 0;
         return (
           <div className={partnerId ? 'chart-household-row chart-couple couple' : 'chart-household-row'} key={union.id}
+            style={hasDirectChildren ? { marginBottom: parentEdgeGap } : undefined}
             data-route-partnership={highlight?.unions.has(union.id) || undefined}>
-            {showParent ? nameButton(lineage.personId) : (
-              <span className="chart-child-group">{personName(family.people[lineage.personId])}の子ども</span>
-            )}
+            {hasDirectChildren ? (
+              <div className="chart-parent-card">
+                {nameButton(lineage.personId)}
+                {directChildGroups.map(({ union: childGroup }) => (
+                  <Handle key={childGroup.id} id={childGroup.id} type="source" position={Position.Bottom} isConnectable={false} />
+                ))}
+              </div>
+            ) : nameButton(lineage.personId)}
             {partnerId && <><Partnership status={union.status} />{nameButton(partnerId)}</>}
             {children.length > 0 && (
               <Handle id={union.id} type="source" position={Position.Right} isConnectable={false} />
@@ -74,7 +90,23 @@ function Generation({ data }: NodeProps<GenerationNode>) {
   return <div className="chart-generation">第{data.generation}世代</div>;
 }
 
+function ParentConnection({ id, sourceX, sourceY, targetX, targetY, targetPosition, data, style }: EdgeProps<ParentEdge>) {
+  const exitX = data?.householdRight ?? sourceX;
+  const exitY = sourceY + parentEdgeGap / 2;
+  const [outsidePath] = getSmoothStepPath({
+    sourceX: exitX,
+    sourceY: exitY,
+    sourcePosition: Position.Right,
+    targetX,
+    targetY,
+    targetPosition,
+  });
+  const path = `M ${sourceX} ${sourceY} V ${exitY} H ${exitX} ${outsidePath}`;
+  return <BaseEdge id={id} path={path} interactionWidth={0} style={{ ...style, pointerEvents: 'none' }} />;
+}
+
 const nodeTypes = { household: Household, generation: Generation };
+const edgeTypes = { parent: ParentConnection };
 
 function indexHouseholds(root: Lineage) {
   const ancestorsByPerson = new Map<string, string[]>();
@@ -108,7 +140,7 @@ function routeHighlight(path: RelationshipPath): Highlight {
 type Size = {
   height: number;
   total: number;
-  children: { union: Union; child: Lineage; size: Size }[];
+  children: { union: Union; child: Lineage; size: Size; direct: boolean }[];
 };
 
 function buildDiagram(family: Family, root: Lineage, expanded: Set<string>, toggle: (id: string) => void,
@@ -122,24 +154,25 @@ function buildDiagram(family: Family, root: Lineage, expanded: Set<string>, togg
 
   function measure(unit: Lineage): Size {
     const canExpand = unit.households.some(({ children }) => children.length > 0);
-    const rowsHeight = unit.households.reduce((height, { union }, index) =>
-      height + (index > 0 && !union.people[1] ? 28 : 52), 0);
-    const height = 4 + Math.max(52, rowsHeight) + (canExpand ? 34 : 0);
-    const children = expanded.has(unit.personId) ? unit.households.flatMap(({ union, children: kids }) =>
-      kids.map((child) => ({ union, child, size: measure(child) }))) : [];
+    const rows = unit.households.filter(({ union }, index) => hasParentCard(union, index)).length;
+    const children = expanded.has(unit.personId) ? unit.households.flatMap(({ union, children: kids }, index) =>
+      kids.map((child) => ({ union, child, size: measure(child), direct: !hasParentCard(union, index) }))) : [];
+    const height = 4 + Math.max(1, rows) * 52 + (canExpand ? 34 : 0)
+      + (children.some(({ direct }) => direct) ? parentEdgeGap : 0);
     return { height, total: Math.max(height, children.reduce((sum, child) => sum + child.size.total + rowGap, -rowGap)), children };
   }
 
   function place(unit: Lineage, size: Size, y: number, depth: number, parentBranch?: string) {
     const id = `person-${unit.personId}`;
     const branchId = branchByRoot.get(unit.personId) ?? parentBranch;
+    const x = (depth - 1) * columnStep;
     const hasChildren = unit.households.some(({ children }) => children.length > 0);
     const childrenControl = hasChildren ? { open: expanded.has(unit.personId), toggle: () => toggle(unit.personId) } : undefined;
 
     maxGeneration = Math.max(maxGeneration, depth);
     nodes.push({
       id, type: 'household', style: { width: nodeWidth }, initialWidth: nodeWidth, initialHeight: size.height,
-      position: { x: (depth - 1) * columnStep, y: y + (size.total - size.height) / 2 },
+      position: { x, y: y + (size.total - size.height) / 2 },
       data: { lineage: unit, family, onSelect, childrenControl, highlight },
     });
     if (branchId) {
@@ -154,7 +187,7 @@ function buildDiagram(family: Family, root: Lineage, expanded: Set<string>, togg
     }
 
     let childY = y;
-    for (const { union, child, size: childSize } of size.children) {
+    for (const { union, child, size: childSize, direct } of size.children) {
       place(child, childSize, childY, depth + 1, branchId);
       childY += childSize.total + rowGap;
       const former = union.status === 'divorced';
@@ -162,7 +195,10 @@ function buildDiagram(family: Family, root: Lineage, expanded: Set<string>, togg
       const onPath = highlight?.edges.has(edgeId);
       edges.push({
         id: edgeId, source: id, sourceHandle: union.id, target: `person-${child.personId}`,
-        type: 'smoothstep', zIndex: onPath ? 1 : 0, className: onPath ? 'relationship-path-edge' : undefined,
+        type: direct ? 'parent' : 'smoothstep',
+        data: direct ? { householdRight: x + nodeWidth } : undefined,
+        zIndex: onPath ? 2 : direct ? 1 : 0,
+        className: onPath ? 'relationship-path-edge' : undefined,
         style: { stroke: onPath ? '#8f3223' : former ? '#a44734' : '#998b69', strokeWidth: onPath ? 3.5 : 1.5,
           strokeDasharray: former ? '5 4' : undefined },
         focusable: false,
@@ -273,7 +309,7 @@ function Diagram({ family, branchId, focus, onFocusChange, onSelect }: OverviewP
         </div>
       )}
       <div className="chart-canvas" ref={canvas}>
-        <ReactFlow<ChartNode, Edge> nodes={graph.nodes} edges={graph.edges} nodeTypes={nodeTypes}
+        <ReactFlow<ChartNode, Edge> nodes={graph.nodes} edges={graph.edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
           nodesDraggable={false} nodesConnectable={false} nodesFocusable={false} elementsSelectable={false}
           minZoom={0.06} maxZoom={2} zoomOnDoubleClick={false} zoomOnPinch
           zoomOnScroll={false} preventScrolling={false} proOptions={{ hideAttribution: true }} />

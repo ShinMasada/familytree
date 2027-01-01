@@ -94,7 +94,7 @@ export function Profile({ family, personId, generation, onSelect, onLocate, onRe
         </div>
         {person.deathDate && (
           <div>
-            <dt>没年月日</dt>
+            <dt>命日</dt>
             <dd>{formatProfileDate(person.deathDate)}</dd>
           </div>
         )}

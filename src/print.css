@@ -1,105 +1,107 @@
-.print-document { display: none; }
+.print-options form { display: grid; gap: 13px; margin-top: 18px; }
+.print-fields { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 9px; }
 
-.print-options > p { margin: 10px 0 17px; color: var(--quiet); font-size: 13px; }
-.print-generation { display: grid; gap: 5px; font-size: 13px; font-weight: 700; }
-.print-generation select {
+.print-fields > label, .print-generation { display: grid; gap: 5px; min-width: 0; font-size: 13px; font-weight: 700; }
+.print-options select {
+  width: 100%;
   min-height: 44px;
-  padding: 6px 9px;
+  padding: 6px;
   color: var(--ink);
   border: 1px solid var(--rule);
   background: var(--surface);
   font-size: 16px;
 }
-.print-branch-options { min-width: 0; padding: 7px 11px 9px; margin: 17px 0 0; border: 1px solid var(--rule); }
+
+.print-branch-options { min-width: 0; padding: 7px 10px; margin: 0; border: 1px solid var(--rule); }
 .print-branch-options legend { padding-inline: 4px; font-size: 13px; font-weight: 700; }
 .print-branch-options .button { margin-bottom: 3px; }
-.print-branch-options label { display: flex; align-items: center; gap: 9px; min-height: 40px; font-size: 14px; }
-.print-branch-options input { width: 18px; height: 18px; margin: 0; accent-color: var(--red); }
-.print-options > .button-primary { margin-top: 15px; }
-.print-options > .button-primary:disabled { cursor: default; }
+.print-checkbox { display: flex; align-items: center; gap: 9px; min-height: 44px; font-size: 14px; }
+.print-checkbox input { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--red); }
+.print-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: var(--quiet); font-size: 13px; }
+.print-actions button:disabled { cursor: default; }
 
-@page { size: A4 landscape; margin: 11mm; }
+.print-document {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  color: #232927;
+  font-family: "Yu Gothic", "Hiragino Sans", Meiryo, "Noto Sans CJK JP", sans-serif;
+}
+
+.print-sheet { position: relative; overflow: hidden; background: #fff; }
+.print-sheet-content { position: absolute; inset: 0 auto auto 0; width: 100%; transform-origin: top left; }
+.print-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 3px 7px;
+  margin-bottom: 12px;
+  border-bottom: 1pt solid #41554f;
+}
+.print-heading h1 { font: 700 22pt/1.2 "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif; }
+.print-heading p { color: #41554f; font-size: 10pt; white-space: nowrap; }
+.print-heading p span { margin-right: 12px; }
+
+.print-diagram { position: relative; margin-inline: auto; }
+.print-column-title {
+  position: absolute;
+  top: 0;
+  padding-bottom: 3px;
+  border-bottom: .5pt solid #aebbb5;
+  color: #30433d;
+  font-size: 9pt;
+  font-weight: 700;
+  line-height: 19px;
+  text-align: center;
+}
+.print-connectors { position: absolute; inset: 0; fill: none; stroke: #687b73; stroke-width: 1; }
+.print-person {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 2px;
+  border: .6pt solid #a0aea7;
+  border-radius: 2px;
+  background: #eef2ef;
+  white-space: nowrap;
+}
+.print-partner { background: #fff; }
+.print-person strong { font-size: 9.5pt; line-height: 13px; }
+.print-person small { color: #384844; font-size: 7pt; line-height: 10px; font-variant-numeric: tabular-nums; }
+.print-person .print-reading { font-size: 6.5pt; line-height: 9px; }
+
+.print-months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px 21px; }
+.print-document[data-orientation="landscape"] .print-months { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.print-month h2 { padding-bottom: 3px; margin-bottom: 5px; border-bottom: .5pt solid #adb9b3; font-size: 13pt; }
+.print-month ul { list-style: none; margin: 0; padding: 0; }
+.print-month li {
+  display: grid;
+  grid-template-columns: 2.5em minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 11pt;
+  line-height: 1.5;
+}
+.print-month li:has(> strong:only-child) { display: block; }
+.print-month strong { font-weight: 600; }
+.print-day, .print-year { color: #384844; font-size: .9em; text-align: right; font-variant-numeric: tabular-nums; }
+
+@media screen and (max-width: 360px) {
+  .print-fields { grid-template-columns: 1fr; }
+}
 
 @media print {
-  :root, body { background: #fff; color: #29241d; min-width: 0; }
-  body:has(.print-document) { overflow: visible !important; }
+  html:root, body { min-width: 0; margin: 0; color: #232927; background: #fff; }
+  body:has(.print-document) { overflow: visible; }
   #root:has(.print-document) > :not(.print-document) { display: none !important; }
-  .print-document { display: block; font-size: 10pt; line-height: 1.4; }
-  .print-sheet { min-height: 186mm; position: relative; padding-bottom: 8mm; break-inside: avoid; }
-  .print-sheet:not(:last-child) { break-after: page; }
-  .print-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 5mm;
-    border-block: 1pt solid #8f3223;
-    padding-block: 4mm 3mm;
-    margin-bottom: 9mm;
-  }
-  .print-heading h1 { font: 700 24pt/1.2 var(--serif); }
-  .print-heading h2 { font: 700 20pt/1.2 var(--serif); }
-  .print-heading p { white-space: nowrap; font-size: 10pt; }
-  .print-group + .print-group { margin-top: 7mm; }
-  .print-parent {
-    display: table;
-    position: relative;
-    padding: 3mm 5mm;
-    margin-inline: auto;
-    border: .8pt solid #8f3223;
-  }
-  .print-parent.print-connected::after {
-    content: '';
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    height: calc(6mm + 1pt);
-    border-left: .65pt solid #7f7062;
-  }
-  .print-names { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 1.3mm 2.4mm; }
-  .print-person { display: inline-grid; justify-items: center; min-width: 0; }
-  .print-person strong { font: 700 12pt/1.35 var(--serif); overflow-wrap: anywhere; }
-  .print-person small { font-size: 8pt; color: #53483d; }
-  .print-parent .print-person strong { font-size: 14pt; }
-  .print-partnership { color: #782c21; font-size: 8pt; font-weight: 700; }
-  .print-children-grid {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    align-items: start;
-    gap: 3mm;
-    width: min(100%, calc(90mm * var(--columns) + 3mm * (var(--columns) - 1)));
-    padding: 6mm 0 0;
-    margin: 6mm auto 0;
-    list-style: none;
-  }
-  .print-children-grid::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: calc((100% + 3mm) / var(--columns) / 2 - 1.5mm);
-    right: calc((100% + 3mm) / var(--columns) / 2 - 1.5mm);
-    border-top: .65pt solid #7f7062;
-  }
-  .print-family-card { position: relative; padding: 3.5mm; border: .65pt solid #b1a08c; min-width: 0; break-inside: avoid; }
-  .print-family-card::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    bottom: 100%;
-    height: calc(6mm + 1pt);
-    border-left: .65pt solid #7f7062;
-  }
-  .print-overview .print-family-card .print-names { flex-direction: column; gap: .5mm; }
-  .print-overview .print-family-card .print-person strong { font-size: 11pt; }
-  .print-overview .print-family-card .print-partnership > span { display: none; }
-  .print-household + .print-household { margin-top: 3mm; padding-top: 3mm; border-top: .5pt dashed #a89b8b; }
-  .print-descendants { margin-top: 2.5mm; border-top: .5pt solid #c7bbaa; padding-top: 2mm; }
-  .print-descendants p { color: #782c21; font-size: 8.5pt; font-weight: 700; margin-bottom: 1.5mm; }
-  .print-descendants ul { list-style: none; padding: 0 0 0 2mm; margin: 0; border-left: .5pt solid #c7bbaa; }
-  .print-descendants li { margin-bottom: 1mm; break-inside: avoid; }
-  .print-descendants .print-names { justify-content: flex-start; }
-  .print-descendants .print-person { justify-items: start; }
-  .print-descendants .print-person strong { font-size: 10.5pt; }
-  .print-page-number { position: absolute; bottom: 0; right: 0; color: #53483d; font-size: 9pt; }
-  .print-overview { break-inside: auto; }
+  .print-document { position: static; width: auto; height: auto; overflow: visible; visibility: visible; }
+  .print-sheet { break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
