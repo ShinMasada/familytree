@@ -217,6 +217,16 @@ function buildDiagram(family: Family, root: Lineage, expanded: Set<string>, togg
   return { nodes, edges, branchNodes, personNodes };
 }
 
+function initialViewNodes(nodes: ChartNode[]) {
+  const [root] = nodes;
+  const centerY = (node: ChartNode) => node.position.y + (node.initialHeight ?? 0) / 2;
+  const rootY = centerY(root);
+  const [nextGeneration] = nodes
+    .filter((node) => node.type === 'household' && node.position.x === columnStep)
+    .sort((first, second) => Math.abs(centerY(first) - rootY) - Math.abs(centerY(second) - rootY));
+  return nextGeneration ? [root, nextGeneration] : [root];
+}
+
 type OverviewProps = {
   family: Family;
   branchId: string;
@@ -227,6 +237,7 @@ type OverviewProps = {
 
 function Diagram({ family, branchId, focus, onFocusChange, onSelect }: OverviewProps) {
   const canvas = useRef<HTMLDivElement>(null);
+  const framedFocus = useRef<ChartFocus | null>(null);
   const root = useMemo(() => getLineage(family, family.root), [family]);
   const { ancestorsByPerson, expandable } = useMemo(() => indexHouseholds(root), [root]);
   const required = useMemo(() => {
@@ -243,7 +254,7 @@ function Diagram({ family, branchId, focus, onFocusChange, onSelect }: OverviewP
     return reveal;
   }, [focus, family.branches, ancestorsByPerson, expandable]);
 
-  const [expanded, setExpanded] = useState(() => new Set([family.root, ...required]));
+  const [expanded, setExpanded] = useState(() => new Set(expandable));
   const [previousLayout, setPreviousLayout] = useState<Set<string> | null>(null);
   const flow = useReactFlow<ChartNode, Edge>();
 
@@ -265,20 +276,30 @@ function Diagram({ family, branchId, focus, onFocusChange, onSelect }: OverviewP
 
   useEffect(() => {
     if (!flow.viewportInitialized) return;
+    const isNewFocus = framedFocus.current !== focus;
+    if (isNewFocus && [...required].some((id) => !expanded.has(id))) return;
+
     const routeIds = focus.relationship?.people.map((id) => graph.personNodes.get(id));
     const route = routeIds?.every(Boolean) ? routeIds : undefined;
     const target = focus.personId ? graph.personNodes.get(focus.personId) : undefined;
     const branch = focus.branchId ? graph.branchNodes.get(focus.branchId) : undefined;
-    const ids = new Set(route ?? (target ? [target] : branch ?? graph.nodes.map((node) => node.id)));
+    const selected = route ?? (target ? [target] : branch);
+    const ids = selected ? new Set(selected) : undefined;
+    const nodes = ids
+      ? graph.nodes.filter((node) => ids.has(node.id))
+      : previousLayout || !isNewFocus ? graph.nodes : initialViewNodes(graph.nodes);
+
     const frame = requestAnimationFrame(() => {
       const area = canvas.current;
       if (!area) return;
-      const bounds = getNodesBounds(graph.nodes.filter((node) => ids.has(node.id)));
+      const bounds = getNodesBounds(nodes);
       const viewport = getViewportForBounds(bounds, area.clientWidth, area.clientHeight, 0.06, target ? 1.15 : 1, 0.12);
-      void flow.setViewport(viewport, { duration: 220 });
+      const duration = framedFocus.current ? 220 : 0;
+      framedFocus.current = focus;
+      void flow.setViewport(viewport, { duration });
     });
     return () => cancelAnimationFrame(frame);
-  }, [focus, graph, flow]);
+  }, [expanded, focus, graph, flow, previousLayout, required]);
 
   return (
     <div className="chart">
