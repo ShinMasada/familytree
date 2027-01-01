@@ -217,16 +217,6 @@ function buildDiagram(family: Family, root: Lineage, expanded: Set<string>, togg
   return { nodes, edges, branchNodes, personNodes };
 }
 
-function initialViewNodes(nodes: ChartNode[]) {
-  const [root] = nodes;
-  const centerY = (node: ChartNode) => node.position.y + (node.initialHeight ?? 0) / 2;
-  const rootY = centerY(root);
-  const [nextGeneration] = nodes
-    .filter((node) => node.type === 'household' && node.position.x === columnStep)
-    .sort((first, second) => Math.abs(centerY(first) - rootY) - Math.abs(centerY(second) - rootY));
-  return nextGeneration ? [root, nextGeneration] : [root];
-}
-
 type OverviewProps = {
   family: Family;
   branchId: string;
@@ -287,7 +277,7 @@ function Diagram({ family, branchId, focus, onFocusChange, onSelect }: OverviewP
     const ids = selected ? new Set(selected) : undefined;
     const nodes = ids
       ? graph.nodes.filter((node) => ids.has(node.id))
-      : previousLayout || !isNewFocus ? graph.nodes : initialViewNodes(graph.nodes);
+      : graph.nodes;
 
     const frame = requestAnimationFrame(() => {
       const area = canvas.current;
@@ -299,7 +289,7 @@ function Diagram({ family, branchId, focus, onFocusChange, onSelect }: OverviewP
       void flow.setViewport(viewport, { duration });
     });
     return () => cancelAnimationFrame(frame);
-  }, [expanded, focus, graph, flow, previousLayout, required]);
+  }, [expanded, focus, graph, flow, required]);
 
   return (
     <div className="chart">
